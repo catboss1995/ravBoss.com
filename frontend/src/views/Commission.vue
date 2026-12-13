@@ -23,18 +23,19 @@
           </div>
         </div>
 
-        <!-- 價目 -->
+        <!-- 價目（沿用原版的 price-info 區塊樣式） -->
         <div class="section">
-          <h2><i class="fas fa-dollar-sign" aria-hidden="true"></i>參考價目</h2>
-          <ul v-if="prices.length" class="price-list">
-            <li v-for="p in prices" :key="p.id">
-              <span class="price-name">{{ p.name }}</span>
-              <span class="price-value">{{ formatPriceRange(p.price_min, p.price_max) }}</span>
-              <span v-if="p.note" class="price-note">{{ p.note }}</span>
-            </li>
-          </ul>
-          <p v-else class="muted">價目整理中，歡迎先透過表單詢價。</p>
-          <p class="muted">實際報價依內容複雜度而定，送出表單後會再確認。</p>
+          <h2><i class="fas fa-palette" aria-hidden="true"></i>委託類型與價目</h2>
+          <div class="price-info">
+            <h4><i class="fas fa-dollar-sign" aria-hidden="true"></i>參考價格範圍：</h4>
+            <template v-if="prices.length">
+              <template v-for="p in prices" :key="p.id">
+                • {{ p.name }}<template v-if="formatPriceRange(p.price_min, p.price_max)">：{{ formatPriceRange(p.price_min, p.price_max) }}</template><template v-if="p.note">（{{ p.note }}）</template><br>
+              </template>
+            </template>
+            <template v-else>價目整理中，歡迎先透過表單詢價。</template>
+          </div>
+          <small class="muted">實際報價依內容複雜度而定，送出表單後會再確認。</small>
         </div>
 
         <!-- 委託表單（Google 表單） -->
@@ -147,27 +148,6 @@ onMounted(load)
     background: #f6efe6;
     color: #6b4a1e;
   }
-}
-.price-list {
-  padding: 0;
-  margin: 0 0 0.75rem;
-  list-style: none;
-  li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    justify-content: space-between;
-    padding: 0.6rem 0;
-    border-bottom: 1px dashed #d8c8b0;
-  }
-}
-.price-name {
-  font-weight: 600;
-}
-.price-note {
-  flex-basis: 100%;
-  color: #7a6a58;
-  font-size: 0.9rem;
 }
 .muted {
   color: #7a6a58;

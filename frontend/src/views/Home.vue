@@ -98,18 +98,18 @@
             <ul class="carousel-track" :style="{ transform: `translateX(${-currentIndex * (cardWidth + gap)}px)` }">
               <li v-for="flyer in filteredFlyers" :key="flyer.id" class="flyer" tabindex="0"
                 @click="goToAnnouncement(flyer.id)">
-                <article class="flyer-paper" :style="{ '--rand': getRandomRotation() }">
+                <article class="flyer-paper" :style="{ '--rand': getRandomRotation(flyer.id) }">
                   <div class="pin" aria-hidden="true"></div>
                   <h3 class="flyer-title">{{ flyer.title }}</h3>
                   <p class="flyer-desc">{{ flyer.summary || flyer.body }}</p>
                   <ul class="flyer-tags">
                     <li v-if="flyer.is_important" class="tag-new">重要</li>
-                    <li v-for="tag in flyer.tags" :key="tag">{{ tag }}</li>
+                    <li v-for="tag in flyer.tags" :key="tag" :class="{ 'tag-new': tag === 'New' }">{{ tag }}</li>
                   </ul>
                   <div class="flyer-meta">
-                    <span class="flyer-reward">{{ flyer.category || '' }}</span>
-                    <time class="flyer-time" :datetime="flyer.published_at">
-                      {{ formatDate(flyer.published_at) }}
+                    <span class="flyer-reward">{{ flyer.reward || '' }}</span>
+                    <time class="flyer-time" :datetime="flyer.published_at" :title="formatDate(flyer.published_at)">
+                      {{ formatTimeAgo(flyer.published_at) }}
                     </time>
                   </div>
                 </article>
@@ -123,18 +123,18 @@
         <ul v-if="flyerStatus === 'ok'" v-show="viewMode === 'grid'" class="flyer-grid">
           <li v-for="flyer in filteredFlyers" :key="flyer.id" class="flyer" tabindex="0"
             @click="goToAnnouncement(flyer.id)">
-            <article class="flyer-paper" :style="{ '--rand': getRandomRotation() }">
+            <article class="flyer-paper" :style="{ '--rand': getRandomRotation(flyer.id) }">
               <div class="pin" aria-hidden="true"></div>
               <h3 class="flyer-title">{{ flyer.title }}</h3>
               <p class="flyer-desc">{{ flyer.summary || flyer.body }}</p>
               <ul class="flyer-tags">
                 <li v-if="flyer.is_important" class="tag-new">重要</li>
-                <li v-for="tag in flyer.tags" :key="tag">{{ tag }}</li>
+                <li v-for="tag in flyer.tags" :key="tag" :class="{ 'tag-new': tag === 'New' }">{{ tag }}</li>
               </ul>
               <div class="flyer-meta">
-                <span class="flyer-reward">{{ flyer.category || '' }}</span>
-                <time class="flyer-time" :datetime="flyer.published_at">
-                  {{ formatDate(flyer.published_at) }}
+                <span class="flyer-reward">{{ flyer.reward || '' }}</span>
+                <time class="flyer-time" :datetime="flyer.published_at" :title="formatDate(flyer.published_at)">
+                  {{ formatTimeAgo(flyer.published_at) }}
                 </time>
               </div>
             </article>
@@ -155,6 +155,7 @@ import fantasyRiverScene from '../assets/fantasy-river-scene.jpg';
 import redWoodBackground from '../assets/woodBk02.png';
 import ContentState from '../components/ContentState.vue';
 import { listAnnouncements, listFeaturedWorks, mediaUrl, formatDate } from '../services/content';
+import { boardFilters, matchesBoardFilter, formatTimeAgo, rotationFor } from '../services/board';
 
 export default {
   name: "Home",
@@ -180,16 +181,13 @@ export default {
     bulletinBgUrl() {
       return redWoodBackground;
     },
-    // 篩選按鈕依公告實際有的分類產生
+    // 篩選器選項：原版的「全部、作品、活動、系統、招募」，公告有其他分類時補在後面
     filters() {
-      const cats = [...new Set(this.flyers.map(f => f.category).filter(Boolean))];
-      return [{ tag: "all", label: "全部" }, ...cats.map(c => ({ tag: c, label: c }))];
+      return boardFilters(this.flyers);
     },
     filteredFlyers() {
       let filtered = this.flyers;
-      if (this.activeFilter !== "all") {
-        filtered = filtered.filter(f => f.category === this.activeFilter || (f.tags || []).includes(this.activeFilter));
-      }
+      filtered = filtered.filter(f => matchesBoardFilter(f, this.activeFilter));
       const keyword = this.searchKeyword.toLowerCase().trim();
       if (keyword) {
         filtered = filtered.filter(f =>
@@ -215,8 +213,10 @@ export default {
   methods: {
     mediaUrl,
     formatDate,
-    getRandomRotation() {
-      return (Math.random() * 2 - 1).toFixed(2);
+    formatTimeAgo,
+    // 讓布告看起來更自然的傾斜角度（依 id 固定）
+    getRandomRotation(id) {
+      return rotationFor(id);
     },
     setActiveFilter(tag) {
       this.activeFilter = tag;
@@ -250,39 +250,65 @@ export default {
   margin: 1rem 0;
 }
 .featured-works {
-  margin: 2rem 0;
+  margin: 0 0 3rem;
+  padding: 0 2rem;
   text-align: center;
 }
 .featured-heading {
-  margin-bottom: 1rem;
+  margin: 0 0 1.5rem;
+  color: #333333;
+  font-family: 'Cinzel', serif;
   font-size: 1.5rem;
 }
+/* 精選作品：沿用上方三張卡片（.features .card）的外觀 */
 .featured-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
   padding: 0;
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.5rem;
   list-style: none;
 }
 .featured-item {
   display: block;
   overflow: hidden;
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+  background: #f8f8f8;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   color: inherit;
   text-decoration: none;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.featured-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
 }
 .featured-item img {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 .featured-name {
   display: block;
-  padding: 0.5rem;
+  padding: 0.9rem;
+  color: #333333;
   font-weight: 600;
+}
+@media (max-width: 768px) {
+  .featured-works {
+    padding: 0 1rem;
+  }
+  .featured-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .featured-item,
+  .featured-item:hover {
+    transition: none;
+    transform: none;
+  }
 }
 </style>

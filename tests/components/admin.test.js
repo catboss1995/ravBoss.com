@@ -131,7 +131,7 @@ describe('AdminView', () => {
     ]
     const w = await mountAdmin('/admin/works')
     const tabs = w.findAll('.admin-tab').map((t) => t.text())
-    expect(tabs).toEqual(['冒險相簿', '冒險日誌', '公會市集', '布告總覽', '商會夥伴', '委託鐵匠鋪', '帳號設定'])
+    expect(tabs).toEqual(['冒險相簿', '相簿分類', '冒險日誌', '公會市集', '布告總覽', '商會夥伴', '委託鐵匠鋪', '帳號設定'])
     expect(s.calls).toContainEqual(['list', 'works'])
     const items = w.findAll('.item')
     expect(items.length).toBe(2)

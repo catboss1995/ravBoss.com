@@ -1,5 +1,5 @@
 // 後台各區塊的欄位定義。AdminSection / AdminForm 依這份設定產生列表與表單。
-// 欄位型別：text, textarea, number, url, bool, select, tags, datetime, image, gallery, links
+// 欄位型別：text, textarea, number, url, bool, select, tags, date, datetime, image, gallery, links
 import { LICENSE_LABELS } from '../../services/content'
 
 export const PUBLISHABLE_LICENSES = ['original', 'commission_ok', 'fanart']
@@ -26,6 +26,8 @@ export const sections = [
       { key: 'year', label: '年份', type: 'number', min: 1900, max: 2200 },
       { key: 'medium', label: '媒材／軟體', type: 'text', placeholder: '例如：Clip Studio Paint' },
       { key: 'dimensions', label: '尺寸', type: 'text', placeholder: '例如：3000×2000 px、A5 紙本' },
+      { key: 'completed_on', label: '完成日期（可留空）', type: 'date' },
+      { key: 'duration', label: '製作時間（可留空）', type: 'text', placeholder: '例如：約 15 天' },
       { key: 'description', label: '說明', type: 'textarea' },
       { key: 'process', label: '創作過程', type: 'textarea' },
       { key: 'gallery', label: '相關圖片與影片', type: 'gallery', folder: 'works' },
@@ -37,6 +39,30 @@ export const sections = [
         help: '委託圖要先取得委託人同意公開；未確認前請保持「授權確認中」。'
       },
       { key: 'is_featured', label: '精選（顯示在首頁）', type: 'bool' },
+      { key: 'is_published', label: '上架', type: 'bool' }
+    ]
+  },
+  {
+    key: 'portfolio_categories',
+    label: '相簿分類',
+    hint: '分類圖卡',
+    icon: 'fa-layer-group',
+    table: 'portfolio_categories',
+    titleField: 'name',
+    subtitle: () => '',
+    imageField: 'image_path',
+    // 分類圖常直接沿用作品圖：刪除分類或換圖時不刪 Storage 裡的檔案
+    keepFiles: true,
+    defaults: () => ({ is_published: true }),
+    fields: [
+      {
+        key: 'name',
+        label: '分類名稱',
+        type: 'text',
+        required: true,
+        help: '要和作品的「分類」一字不差；「全部」代表全部作品。'
+      },
+      { key: 'image_path', label: '分類圖', type: 'image', folder: 'categories' },
       { key: 'is_published', label: '上架', type: 'bool' }
     ]
   },
@@ -58,6 +84,7 @@ export const sections = [
       { key: 'excerpt', label: '摘要（列表顯示，可留空）', type: 'textarea', rows: 2 },
       { key: 'body', label: '內文', type: 'textarea', rows: 12, help: '純文字，空一行就是新段落。' },
       { key: 'published_at', label: '發布時間', type: 'datetime' },
+      { key: 'is_featured', label: '精選（日誌頁最上方的大卡，取第一篇）', type: 'bool' },
       { key: 'is_published', label: '上架', type: 'bool' }
     ]
   },
@@ -99,6 +126,7 @@ export const sections = [
       { key: 'tags', label: '標籤', type: 'tags' },
       { key: 'image_path', label: '圖片', type: 'image', folder: 'announcements' },
       { key: 'link_url', label: '相關連結', type: 'url', placeholder: 'https://…' },
+      { key: 'reward', label: '布告右下角小字（可留空）', type: 'text', placeholder: '例如：限時 3 天、名額 5 位' },
       { key: 'is_important', label: '重要（置頂）', type: 'bool' },
       { key: 'published_at', label: '發布時間', type: 'datetime' },
       { key: 'is_published', label: '上架', type: 'bool' }
@@ -119,6 +147,7 @@ export const sections = [
       { key: 'subtitle', label: '小標', type: 'text' },
       { key: 'tagline', label: '一句話介紹', type: 'text' },
       { key: 'avatar_path', label: '頭像／Logo', type: 'image', folder: 'partners' },
+      { key: 'card_bg_path', label: '名片背景圖（可留空，留空用漸層色）', type: 'image', folder: 'partners' },
       { key: 'links', label: '連結', type: 'links' },
       { key: 'ad_title', label: '宣傳區塊標題', type: 'text' },
       { key: 'ad_url', label: '宣傳區塊連結', type: 'url', placeholder: 'https://…' },
@@ -187,6 +216,9 @@ export function normalizeRow(section, row) {
         break
       case 'datetime':
         v = v ? new Date(v).toISOString() : new Date().toISOString()
+        break
+      case 'date':
+        v = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null
         break
     }
     out[f.key] = v

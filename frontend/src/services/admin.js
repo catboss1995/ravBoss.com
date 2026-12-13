@@ -201,8 +201,10 @@ export async function removeImages(paths) {
 }
 
 // 一列資料用到的所有 Storage 圖片路徑
+// section.keepFiles：這區的圖可能和其他資料共用（例如相簿分類直接沿用作品圖），刪除或換圖時不刪 Storage 檔
 export function imagePathsOf(section, row) {
   const paths = []
+  if (section.keepFiles) return paths
   for (const f of section.fields) {
     if (f.type === 'image' && row[f.key]) paths.push(row[f.key])
     if (f.type === 'gallery' && Array.isArray(row[f.key])) {

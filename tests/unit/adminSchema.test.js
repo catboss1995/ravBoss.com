@@ -71,4 +71,13 @@ describe('services/admin', () => {
       })
     ).toEqual(['works/a.webp', 'works/b.webp'])
   })
+
+  it('相簿分類的圖可能沿用作品圖：刪除或換圖時不刪 Storage 檔', () => {
+    expect(imagePathsOf(sectionByKey.portfolio_categories, { image_path: 'seed/works/sceneB.webp' })).toEqual([])
+  })
+
+  it('完成日期：空白存成 null，日期只留 YYYY-MM-DD', () => {
+    expect(normalizeRow(works, { title: 'a', completed_on: '' }).completed_on).toBe(null)
+    expect(normalizeRow(works, { title: 'a', completed_on: '2022-02-06' }).completed_on).toBe('2022-02-06')
+  })
 })

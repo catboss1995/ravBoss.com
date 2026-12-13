@@ -58,20 +58,64 @@ describe.each(Object.entries(pages))('%s', (name, page) => {
 })
 
 describe('有資料時', () => {
-  it('Portfolio 顯示作品與分類篩選', async () => {
+  it('Portfolio 恢復原版：分類圖卡、瀑布流卡片、作品彈窗與燈箱', async () => {
     fixtures.result = {
       status: 'ok',
       items: [
-        { id: 6, title: '師徒', category: '人物插畫', image_path: 'seed/works/character_ligh.webp', is_featured: true },
-        { id: 7, title: '森林', category: '場景插畫', image_path: null }
+        {
+          id: 6,
+          title: '師徒',
+          category: '人物插畫',
+          image_path: 'seed/works/character_ligh.webp',
+          is_featured: true,
+          medium: 'Clip Studio Paint',
+          dimensions: '2048×2048',
+          completed_on: '2024-02-20',
+          process: '原創',
+          license_status: 'original',
+          gallery: [
+            { type: 'youtube', url: 'https://youtu.be/GoS0W3mMUUg', title: '過程' },
+            { type: 'image', url: 'seed/works/sk01.webp', title: '草稿' }
+          ]
+        },
+        { id: 7, title: '森林', category: '場景插畫', image_path: null },
+        { id: 8, title: '貓咪', category: '貓貓', image_path: 'seed/works/cat.webp' }
       ]
     }
     const w = await mountAt(Portfolio)
-    expect(w.text()).toContain('師徒')
-    expect(w.find('img').attributes('src')).toBe('https://cdn.test/seed/works/character_ligh.webp')
-    expect(w.findAll('.filter-btn').map((b) => b.text())).toEqual(['全部', '人物插畫', '場景插畫'])
-    await w.findAll('.filter-btn')[2].trigger('click')
-    expect(w.text()).not.toContain('師徒')
+    // 原版五個分類在前，作品裡的新分類補在後面
+    expect(w.findAll('.filter-card .filter-label').map((b) => b.text())).toEqual([
+      '全部', '場景插畫', '人物插畫', '手繪', '隨筆/塗鴉/梗圖', '貓貓'
+    ])
+    expect(w.findAll('.filter-card .category-img')[2].attributes('src')).toBe('https://cdn.test/seed/works/character_ligh.webp')
+    expect(w.findAll('.masonry-grid .masonry-item').length).toBe(3)
+    expect(w.find('.masonry-item .work-image').attributes('src')).toBe('https://cdn.test/seed/works/character_ligh.webp')
+
+    await w.findAll('.filter-card')[1].trigger('click')
+    expect(w.findAll('.masonry-item').map((i) => i.find('.card-title').text())).toEqual(['森林'])
+    await w.findAll('.filter-card')[0].trigger('click')
+
+    // 作品彈窗：主圖、圖庫（YouTube nocookie）、規格、創作過程、上一件／下一件
+    await w.findAll('.masonry-item')[0].trigger('click')
+    const modal = w.find('.work-modal-container')
+    expect(modal.exists()).toBe(true)
+    expect(modal.find('.work-title').text()).toBe('師徒')
+    expect(modal.find('.youtube-iframe').attributes('src')).toBe('https://www.youtube-nocookie.com/embed/GoS0W3mMUUg')
+    expect(modal.find('.work-specs').text()).toContain('Clip Studio Paint')
+    expect(modal.find('.work-specs').text()).toContain('2024年2月20日')
+    expect(modal.find('.work-specs').text()).toContain('原創')
+    expect(modal.find('.work-process').text()).toBe('原創')
+    expect(modal.find('.work-counter').text()).toBe('1 / 3')
+    await modal.findAll('.nav-btn')[1].trigger('click')
+    expect(w.find('.work-modal-container .work-title').text()).toBe('森林')
+    await w.findAll('.work-modal-container .nav-btn')[0].trigger('click')
+
+    // 燈箱：主圖＋圖庫圖片（不含影片）
+    await w.find('.work-modal-container .main-image').trigger('click')
+    expect(w.find('.lightbox-image').attributes('src')).toBe('https://cdn.test/seed/works/character_ligh.webp')
+    expect(w.findAll('.lightbox-thumbnail').length).toBe(2)
+    await w.find('.lightbox-next').trigger('click')
+    expect(w.find('.lightbox-image').attributes('src')).toBe('https://cdn.test/seed/works/sk01.webp')
   })
 
   it('Store 只輸出 http(s) 購買連結', async () => {
@@ -141,7 +185,7 @@ describe('WorkDetail', () => {
   it('找不到或未上架時顯示提示', async () => {
     fixtures.work = { status: 'notfound', item: null }
     const w = await mountAt(WorkDetail, '/work/1', '/work/:id')
-    expect(w.text()).toContain('找不到這件作品')
+    expect(w.text()).toContain('找不到作品')
   })
 })
 

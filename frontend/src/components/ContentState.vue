@@ -34,25 +34,59 @@ export default {
 </script>
 
 <style scoped>
+/* 配合原版頁面：灰階、Cinzel 標題字、和各頁 .loading 一樣的轉圈 */
 .content-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
   padding: 3rem 1rem;
-  color: #666;
+  color: #7f8c8d;
   text-align: center;
 }
 .content-state i {
   font-size: 2.5rem;
-  color: #b8a48a;
+  color: #8f8f8f;
 }
 .content-state-title {
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: #444;
+  margin: 0.25rem 0 0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+.content-state p {
+  margin: 0;
+}
+.spinner {
+  width: 50px;
+  height: 50px;
+  margin-bottom: 0.5rem;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #313131;
+  border-radius: 50%;
+  animation: content-state-spin 1s linear infinite;
+}
+@keyframes content-state-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .content-state .btn {
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.6rem 1.4rem;
+  border: none;
+  border-radius: 6px;
+  background: #474747;
+  color: #fff;
+  cursor: pointer;
+}
+.content-state .btn:hover {
+  background: #313131;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
 }
 </style>
