@@ -20,7 +20,11 @@
 
 1. 到 <https://supabase.com> 用 GitHub 帳號登入，按 **New project**。
 2. Name 填 `ravboss`。Database Password 按 Generate 產生後存進密碼管理器（日常用不到，但要留著）。Region 選 **Northeast Asia (Tokyo)** 或 **Southeast Asia (Singapore)**。
-3. 等專案建好，大約 1 到 2 分鐘。
+3. 建立畫面的 **Security／Data access** 區塊有三個選項（介面文字可能略有不同），照這樣設：
+   - **Enable Data API**：**要勾**。網站和後台都透過它讀寫資料。
+   - **Grant API access to new tables automatically**（也可能叫 Automatically expose new tables and functions）：**勾不勾都可以，建議維持預設不勾**。migration 會自己明確授權需要的表，不靠這個選項。
+   - **Enable automatic RLS**（自動幫新表開 RLS）：**勾不勾都可以**。migration 會自己為每張表開 RLS 並設定規則。
+4. 等專案建好，大約 1 到 2 分鐘。
 
 ## 2. 建立資料表與權限（migration）
 
@@ -28,7 +32,38 @@
 
 1. 左側選單點 **SQL Editor** → **New query**。
 2. 打開 repo 裡的 `supabase/migrations/20261213000000_content_schema.sql`，全部複製貼上，按 **Run**。看到 `Success. No rows returned` 就完成了。
-3. 這支 SQL 可以重複執行，跑第二次不會出錯，也不會刪資料。
+3. 再開一個 New query，貼上 `supabase/migrations/20261213000100_explicit_grants.sql`，按 **Run**。這支會明確授權 API 存取，所以不論建專案時有沒有勾「Grant API access to new tables automatically」都能正常運作。
+4. 這兩支 SQL 都可以重複執行，跑第二次不會出錯，也不會刪資料。
+
+> **已經跑過舊版 SQL 的人**：只要在 SQL Editor 再貼下面這段（也就是 `20261213000100_explicit_grants.sql` 的內容），按 **Run** 就好，不用重跑其他步驟，資料也不會受影響。可以重複執行。
+>
+> ```sql
+> grant usage on schema public to anon, authenticated;
+>
+> grant select on table
+>   public.works, public.posts, public.products, public.announcements, public.partners,
+>   public.commission_prices, public.commission_settings
+>   to anon, authenticated;
+>
+> grant insert, update, delete on table
+>   public.works, public.posts, public.products, public.announcements, public.partners,
+>   public.commission_prices
+>   to authenticated;
+>
+> grant update on table public.commission_settings to authenticated;
+>
+> grant select on table public.admin_emails to authenticated;
+> revoke all on table public.admin_emails from anon;
+>
+> grant usage, select on sequence
+>   public.works_id_seq, public.posts_id_seq, public.products_id_seq, public.announcements_id_seq,
+>   public.partners_id_seq, public.commission_prices_id_seq
+>   to authenticated;
+>
+> grant execute on function public.is_admin() to anon, authenticated;
+> ```
+>
+> 這些授權只是讓 API 碰得到這些表；誰能讀哪幾列、誰能寫，仍然由 RLS 決定：訪客只讀得到已上架的資料，只有管理員能寫入。
 
 **方法 B：用 Supabase CLI**（會用終端機的話）
 
@@ -185,7 +220,7 @@ update auth.users
 
 - **點登入連結後回到後台，但還是要求登入**：確認第 5-1 步的 Redirect URLs 有加 `…/ravBoss.com/admin`，並且用寄信時同一個瀏覽器開連結（登入流程會用到那個瀏覽器存的驗證碼）。
 - **顯示「沒有管理權限」**：該信箱不在 `admin_emails` 名單裡，或帳號尚未驗證信箱。照第 5-2、5-3 步檢查。
-- **公開頁一直顯示「內容準備中」**：第 6 步的變數沒設定，或設定後還沒重新部署。也可能內容都還沒上架。
+- **公開頁一直顯示「內容準備中」或後台出現 `permission denied`**：如果是 permission denied，代表 API 授權沒設好，請再跑一次第 2 步的 grant SQL。顯示「內容準備中」則可能是第 6 步的變數沒設定，或設定後還沒重新部署。也可能內容都還沒上架。
 - **顯示「暫時連不上內容資料庫」**：Supabase 專案可能被暫停了。免費方案一週沒有任何請求會自動暫停，到 Supabase 後台按 Restore 就能恢復。
 - **圖片破圖**：第 4 步的初始圖片沒上傳，或檔案路徑不一致。
 
