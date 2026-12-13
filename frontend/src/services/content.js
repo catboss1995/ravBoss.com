@@ -86,6 +86,8 @@ export const listAnnouncements = (limit) =>
     ]
   })
 export const listPartners = () => listPublished('partners')
+// 冒險相簿的分類圖卡；資料表還沒建立（還沒跑 20261214000000 migration）時回 error，頁面改用預設分類
+export const listPortfolioCategories = () => listPublished('portfolio_categories')
 
 export async function getWork(id) {
   if (!supabase) return { status: 'unconfigured', item: null }

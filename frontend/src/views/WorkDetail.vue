@@ -1,276 +1,396 @@
+<style lang="scss" scoped>
+@use "../styles/work-detail.scss" as *;
+</style>
+
 <template>
   <div class="page-container">
-    <router-link to="/portfolio" class="back-link">← 回冒險相簿</router-link>
+    <div v-if="loading" class="loading">
+      <div class="spinner"></div>
+      <p>載入中...</p>
+    </div>
 
-    <ContentState
-      v-if="status !== 'ok'"
-      :status="status === 'notfound' ? 'empty' : status"
-      :retry="load"
-      icon="fa-image"
-      :empty-title="status === 'notfound' ? '找不到這件作品' : '作品整理中'"
-      :empty-text="status === 'notfound' ? '它可能還沒上架，或已經下架了。' : '作品正在確認授權後上架，敬請期待。'"
-    />
-
-    <article v-else class="work-detail">
-      <figure class="work-figure">
-        <button
-          v-if="mainImage && !mainBroken"
-          type="button"
-          class="image-button"
-          @click="openLightbox(mainImage, work.title)"
-        >
-          <img :src="mainImage" :alt="work.title" @error="mainBroken = true" />
-        </button>
-        <div v-else class="work-noimage" aria-hidden="true"><i class="fas fa-image"></i></div>
-      </figure>
-
-      <div class="work-body">
-        <h1 class="page-title">{{ work.title }}</h1>
-        <ul class="work-tags" v-if="work.tags?.length">
-          <li v-for="t in work.tags" :key="t">#{{ t }}</li>
-        </ul>
-
-        <dl class="work-specs">
-          <template v-if="work.category"><dt>分類</dt><dd>{{ work.category }}</dd></template>
-          <template v-if="work.year"><dt>年份</dt><dd>{{ work.year }}</dd></template>
-          <template v-if="work.medium"><dt>媒材</dt><dd>{{ work.medium }}</dd></template>
-          <template v-if="work.dimensions"><dt>尺寸</dt><dd>{{ work.dimensions }}</dd></template>
-          <dt>授權</dt><dd>{{ LICENSE_LABELS[work.license_status] || '—' }}</dd>
-        </dl>
-
-        <section v-if="work.description">
-          <h2>作品說明</h2>
-          <p v-for="(p, i) in paragraphs(work.description)" :key="i">{{ p }}</p>
-        </section>
-        <section v-if="work.process">
-          <h2>創作過程</h2>
-          <p v-for="(p, i) in paragraphs(work.process)" :key="i">{{ p }}</p>
-        </section>
-
-        <div class="work-actions">
-          <router-link to="/commission" class="btn btn-primary">我也想委託</router-link>
-          <button type="button" class="btn" @click="share">{{ copied ? '已複製連結' : '分享作品' }}</button>
+    <div v-else-if="work" class="work-detail">
+      <div class="navigation-header">
+        <button @click="goBack" class="btn back-btn">← 返回作品集</button>
+        <div class="work-header-center">
+          <h1 class="page-title">{{ work.title }}</h1>
+          <div class="work-meta">
+            <span class="work-category" v-if="work.category">{{ work.category }}</span>
+            <span class="work-date" v-if="work.date">{{ work.date }}</span>
+          </div>
+        </div>
+        <div class="work-navigation">
+          <button @click="goPrevious" :disabled="!hasPrevious" class="btn nav-btn">← 上一張</button>
+          <span class="work-counter" v-if="totalWorks">{{ currentIndex + 1 }} / {{ totalWorks }}</span>
+          <button @click="goNext" :disabled="!hasNext" class="btn nav-btn">下一張 →</button>
         </div>
       </div>
 
-      <section v-if="gallery.length" class="work-gallery">
-        <h2>相關圖片與影片</h2>
-        <ul>
-          <li v-for="(g, i) in gallery" :key="i">
-            <div v-if="g.embed" class="video">
-              <iframe
-                :src="g.embed"
-                :title="g.title || `${work.title} 影片`"
-                loading="lazy"
-                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen
-              ></iframe>
-            </div>
-            <button v-else-if="g.src" type="button" class="image-button" @click="openLightbox(g.src, g.title)">
-              <img :src="g.src" :alt="g.title || `${work.title} 相關圖片`" loading="lazy" />
-            </button>
-            <p v-if="g.title" class="caption">{{ g.title }}</p>
-          </li>
-        </ul>
-      </section>
-    </article>
+      <div class="work-content">
+        <div class="work-image">
+          <img
+            v-if="work.image && !mainBroken"
+            :src="work.image"
+            :alt="work.title"
+            @click="openLightbox(work.image, work.title)"
+            @error="mainBroken = true"
+            class="main-image"
+          />
+          <div v-else class="placeholder-image">
+            <p>{{ work.title }}</p>
+          </div>
+        </div>
 
-    <div v-if="lightbox" class="lightbox" role="dialog" aria-modal="true" :aria-label="lightbox.title" @click="lightbox = null">
-      <button type="button" class="lightbox-close" aria-label="關閉" @click="lightbox = null">×</button>
-      <img :src="lightbox.src" :alt="lightbox.title" @click.stop />
+        <div class="work-info">
+          <template v-if="work.description">
+            <h3>作品描述</h3>
+            <p class="work-description">{{ work.description }}</p>
+          </template>
+
+          <h3>技術規格</h3>
+          <ul class="work-specs">
+            <li v-if="work.dimensions"><strong>尺寸:</strong> {{ work.dimensions }}</li>
+            <li v-if="work.software"><strong>軟體:</strong> {{ work.software }}</li>
+            <li v-if="work.duration"><strong>完成時間:</strong> {{ work.duration }}</li>
+            <li v-if="work.license"><strong>授權:</strong> {{ work.license }}</li>
+          </ul>
+
+          <template v-if="work.process">
+            <h3>創作過程</h3>
+            <p class="work-process">{{ work.process }}</p>
+          </template>
+        </div>
+      </div>
+
+      <div class="work-gallery" v-if="work.gallery && work.gallery.length > 0">
+        <h3>相關圖片與影片</h3>
+        <div class="gallery-container">
+          <button
+            v-if="work.gallery.length > visibleItems"
+            @click="scrollGallery(-1)"
+            :disabled="currentSlide === 0"
+            class="gallery-nav-btn gallery-prev"
+            aria-label="上一張"
+          >
+            ←
+          </button>
+
+          <div class="gallery-wrapper" ref="galleryWrapper">
+            <div
+              class="gallery-slider"
+              :style="{ transform: `translateX(-${currentSlide * slideWidth}px)` }"
+            >
+              <div v-for="(item, index) in work.gallery" :key="index" class="gallery-item">
+                <!-- YouTube 影片 -->
+                <div v-if="item.type === 'youtube'" class="youtube-container">
+                  <iframe
+                    :src="item.embed"
+                    :title="item.title || `${work.title} 影片`"
+                    frameborder="0"
+                    loading="lazy"
+                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen
+                    class="youtube-iframe"
+                  ></iframe>
+                </div>
+
+                <!-- 一般圖片 -->
+                <img
+                  v-else
+                  :src="item.url"
+                  :alt="item.title || `圖片 ${index + 1}`"
+                  @click="openLightbox(item.url, item.title || `圖片 ${index + 1}`)"
+                  class="gallery-image"
+                />
+              </div>
+            </div>
+          </div>
+
+          <button
+            v-if="work.gallery.length > visibleItems"
+            @click="scrollGallery(1)"
+            :disabled="currentSlide >= maxSlide"
+            class="gallery-nav-btn gallery-next"
+            aria-label="下一張"
+          >
+            →
+          </button>
+        </div>
+
+        <!-- 指示器 -->
+        <div v-if="work.gallery.length > visibleItems" class="gallery-indicators">
+          <span
+            v-for="n in Math.ceil(work.gallery.length / visibleItems)"
+            :key="n"
+            @click="goToSlide(n - 1)"
+            :class="{ active: Math.floor(currentSlide / visibleItems) === n - 1 }"
+            class="indicator"
+          ></span>
+        </div>
+      </div>
+
+      <div class="work-actions">
+        <router-link to="/commission" class="btn btn-primary">聯絡委託</router-link>
+        <button class="btn" @click="share">{{ copied ? '已複製連結' : '分享作品' }}</button>
+      </div>
+    </div>
+
+    <div v-else-if="status === 'notfound'" class="error-message">
+      <h2>找不到作品</h2>
+      <p>抱歉，您查找的作品不存在，或還沒上架。</p>
+      <button @click="goBack" class="btn">返回作品集</button>
+    </div>
+
+    <ContentState
+      v-else
+      :status="status"
+      :retry="load"
+      icon="fa-image"
+      empty-title="作品整理中"
+      empty-text="作品正在確認授權後上架，敬請期待。"
+    />
+
+    <!-- 燈箱效果 -->
+    <div v-if="lightbox.show" class="lightbox-overlay" @click="closeLightbox">
+      <div class="lightbox-container" role="dialog" aria-modal="true" :aria-label="lightbox.title" @click.stop>
+        <button @click="closeLightbox" class="lightbox-close" aria-label="關閉">×</button>
+
+        <!-- 左導航按鈕 -->
+        <button
+          v-if="lightbox.images.length > 1"
+          @click="previousLightboxImage"
+          :disabled="lightbox.currentIndex === 0"
+          class="lightbox-nav-btn lightbox-prev"
+          aria-label="上一張"
+        >
+          ←
+        </button>
+
+        <!-- 主圖片 -->
+        <img :src="lightbox.image" :alt="lightbox.title" class="lightbox-image" />
+
+        <!-- 右導航按鈕 -->
+        <button
+          v-if="lightbox.images.length > 1"
+          @click="nextLightboxImage"
+          :disabled="lightbox.currentIndex === lightbox.images.length - 1"
+          class="lightbox-nav-btn lightbox-next"
+          aria-label="下一張"
+        >
+          →
+        </button>
+
+        <!-- 標題和計數器 -->
+        <div class="lightbox-info">
+          <div class="lightbox-title">{{ lightbox.title }}</div>
+          <div v-if="lightbox.images.length > 1" class="lightbox-counter">
+            {{ lightbox.currentIndex + 1 }} / {{ lightbox.images.length }}
+          </div>
+        </div>
+
+        <!-- 縮圖導航 -->
+        <div v-if="lightbox.images.length > 1" class="lightbox-thumbnails">
+          <img
+            v-for="(img, index) in lightbox.images"
+            :key="index"
+            :src="img.url"
+            :alt="img.title"
+            @click="goToLightboxImage(index)"
+            :class="{ active: index === lightbox.currentIndex }"
+            class="lightbox-thumbnail"
+          />
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
-<script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+<script>
 import ContentState from '../components/ContentState.vue'
-import { getWork, mediaUrl, youtubeEmbedUrl, paragraphs, LICENSE_LABELS } from '../services/content'
+import { getWork, listWorks } from '../services/content'
+import { toPortfolioWork } from '../services/portfolio'
 
-const route = useRoute()
-const status = ref('loading')
-const work = ref(null)
-const mainBroken = ref(false)
-const lightbox = ref(null)
-const copied = ref(false)
+export default {
+  name: 'WorkDetail',
+  components: { ContentState },
+  data() {
+    return {
+      work: null,
+      status: 'loading',
+      works: [], // 所有已上架作品（上一張／下一張用）
+      mainBroken: false,
+      copied: false,
+      lightbox: {
+        show: false,
+        image: '',
+        title: '',
+        currentIndex: 0,
+        images: []
+      },
+      // 畫廊滑動相關
+      currentSlide: 0,
+      visibleItems: 3, // 一次顯示的項目數量
+      slideWidth: 250 // 每個項目的寬度 + 間距
+    }
+  },
+  computed: {
+    loading() {
+      return this.status === 'loading'
+    },
+    currentIndex() {
+      return this.work ? Math.max(0, this.works.findIndex((w) => w.id == this.work.id)) : 0
+    },
+    totalWorks() {
+      return this.works.length
+    },
+    hasPrevious() {
+      return this.totalWorks > 0 && this.currentIndex > 0
+    },
+    hasNext() {
+      return this.currentIndex < this.totalWorks - 1
+    },
+    maxSlide() {
+      if (!this.work || !this.work.gallery) return 0
+      return Math.max(0, this.work.gallery.length - this.visibleItems)
+    }
+  },
+  async mounted() {
+    await this.load()
+    // 初始化滑動設置
+    this.updateVisibleItems()
+    window.addEventListener('resize', this.updateVisibleItems)
+  },
+  watch: {
+    '$route.params.id'(id) {
+      if (id) this.load()
+    }
+  },
+  beforeUnmount() {
+    document.removeEventListener('keydown', this.handleKeydown)
+    document.body.style.overflow = ''
+    window.removeEventListener('resize', this.updateVisibleItems)
+  },
+  methods: {
+    async load() {
+      this.status = 'loading'
+      this.mainBroken = false
+      this.currentSlide = 0
+      const id = Number(this.$route.params.id)
+      if (!Number.isInteger(id) || id <= 0) {
+        this.work = null
+        this.status = 'notfound'
+        return
+      }
+      const [r, list] = await Promise.all([getWork(id), this.works.length ? null : listWorks()])
+      if (list && list.status === 'ok') this.works = list.items.map((w) => ({ id: w.id, title: w.title }))
+      this.work = r.item ? toPortfolioWork(r.item) : null
+      this.status = r.status
+      if (this.work) document.title = `${this.work.title}｜RavBoss.com`
+    },
+    goBack() {
+      this.$router.push('/portfolio')
+    },
+    goPrevious() {
+      if (this.hasPrevious) this.$router.push(`/work/${this.works[this.currentIndex - 1].id}`)
+    },
+    goNext() {
+      if (this.hasNext) this.$router.push(`/work/${this.works[this.currentIndex + 1].id}`)
+    },
+    async share() {
+      const link = window.location.href
+      try {
+        await navigator.clipboard.writeText(link)
+        this.copied = true
+        setTimeout(() => (this.copied = false), 2000)
+      } catch {
+        window.prompt('複製這個連結：', link)
+      }
+    },
+    openLightbox(imageUrl, title) {
+      // 收集所有圖片（包括主圖和相關圖片，排除 YouTube 影片）
+      const allImages = []
+      if (this.work.image) allImages.push({ url: this.work.image, title: this.work.title })
+      ;(this.work.gallery || []).forEach((item, i) => {
+        if (item.type === 'image') allImages.push({ url: item.url, title: item.title || `圖片 ${i + 1}` })
+      })
 
-async function load() {
-  status.value = 'loading'
-  mainBroken.value = false
-  const id = Number(route.params.id)
-  if (!Number.isInteger(id) || id <= 0) {
-    status.value = 'notfound'
-    return
+      let currentIndex = allImages.findIndex((img) => img.url === imageUrl)
+      if (currentIndex === -1) currentIndex = 0
+
+      this.lightbox = {
+        show: true,
+        image: imageUrl,
+        title,
+        currentIndex,
+        images: allImages
+      }
+      document.body.style.overflow = 'hidden' // 防止背景滾動
+      document.addEventListener('keydown', this.handleKeydown)
+    },
+    closeLightbox() {
+      this.lightbox.show = false
+      document.body.style.overflow = '' // 恢復滾動
+      document.removeEventListener('keydown', this.handleKeydown)
+    },
+    handleKeydown(event) {
+      if (event.key === 'Escape') {
+        this.closeLightbox()
+      } else if (event.key === 'ArrowLeft') {
+        this.previousLightboxImage()
+      } else if (event.key === 'ArrowRight') {
+        this.nextLightboxImage()
+      }
+    },
+    previousLightboxImage() {
+      if (this.lightbox.currentIndex > 0) {
+        this.lightbox.currentIndex--
+        this.updateLightboxImage()
+      }
+    },
+    nextLightboxImage() {
+      if (this.lightbox.currentIndex < this.lightbox.images.length - 1) {
+        this.lightbox.currentIndex++
+        this.updateLightboxImage()
+      }
+    },
+    goToLightboxImage(index) {
+      this.lightbox.currentIndex = index
+      this.updateLightboxImage()
+    },
+    updateLightboxImage() {
+      const currentImage = this.lightbox.images[this.lightbox.currentIndex]
+      if (currentImage) {
+        this.lightbox.image = currentImage.url
+        this.lightbox.title = currentImage.title
+      }
+    },
+    scrollGallery(direction) {
+      const newSlide = this.currentSlide + direction
+      if (newSlide >= 0 && newSlide <= this.maxSlide) {
+        this.currentSlide = newSlide
+      }
+    },
+    goToSlide(slideIndex) {
+      const targetSlide = slideIndex * this.visibleItems
+      if (targetSlide <= this.maxSlide) {
+        this.currentSlide = targetSlide
+      }
+    },
+    updateVisibleItems() {
+      // 根據螢幕大小調整可見項目數量
+      if (window.innerWidth <= 480) {
+        this.visibleItems = 1
+        this.slideWidth = window.innerWidth - 40 // 考慮 padding
+      } else if (window.innerWidth <= 768) {
+        this.visibleItems = 2
+        this.slideWidth = (window.innerWidth - 60) / 2
+      } else {
+        this.visibleItems = 3
+        this.slideWidth = 250
+      }
+      // 重置滑動位置
+      this.currentSlide = Math.min(this.currentSlide, this.maxSlide)
+    }
   }
-  const r = await getWork(id)
-  work.value = r.item
-  status.value = r.status
-  if (r.item) document.title = `${r.item.title}｜RavBoss.com`
 }
-
-const mainImage = computed(() => mediaUrl(work.value?.image_path))
-const gallery = computed(() =>
-  (work.value?.gallery || [])
-    .map((g) =>
-      g.type === 'youtube'
-        ? { title: g.title, embed: youtubeEmbedUrl(g.url) }
-        : { title: g.title, src: mediaUrl(g.url) }
-    )
-    .filter((g) => g.embed || g.src)
-)
-
-function openLightbox(src, title) {
-  lightbox.value = { src, title: title || '' }
-}
-function onKey(e) {
-  if (e.key === 'Escape') lightbox.value = null
-}
-
-async function share() {
-  try {
-    await navigator.clipboard.writeText(window.location.href)
-    copied.value = true
-    setTimeout(() => (copied.value = false), 2000)
-  } catch {
-    window.prompt('複製這個連結：', window.location.href)
-  }
-}
-
-onMounted(() => {
-  load()
-  window.addEventListener('keydown', onKey)
-})
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
-watch(() => route.params.id, (v) => v && load())
 </script>
-
-<style scoped lang="scss">
-.back-link {
-  display: inline-block;
-  margin-bottom: 1rem;
-  color: #5b4632;
-}
-.work-detail {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 2rem;
-}
-.work-figure {
-  margin: 0;
-}
-.image-button {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: zoom-in;
-  img {
-    display: block;
-    width: 100%;
-    border-radius: 8px;
-  }
-}
-.work-noimage {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-  border-radius: 8px;
-  background: #f1ebe2;
-  color: #b8a48a;
-  font-size: 3rem;
-}
-.work-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  padding: 0;
-  margin: -0.75rem 0 1rem;
-  list-style: none;
-  color: #7a6a58;
-  font-size: 0.9rem;
-}
-.work-specs {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.35rem 1rem;
-  margin: 0 0 1.5rem;
-  dt {
-    color: #7a6a58;
-  }
-  dd {
-    margin: 0;
-  }
-}
-.work-body h2,
-.work-gallery h2 {
-  margin: 1.25rem 0 0.5rem;
-  font-size: 1.1rem;
-  color: #3b2d23;
-}
-.work-body p {
-  line-height: 1.8;
-}
-.work-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-}
-.work-gallery {
-  grid-column: 1 / -1;
-  ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1rem;
-    padding: 0;
-    list-style: none;
-  }
-  .caption {
-    margin: 0.35rem 0 0;
-    color: #7a6a58;
-    font-size: 0.9rem;
-  }
-}
-.video {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  iframe {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    border-radius: 8px;
-  }
-}
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: rgba(0, 0, 0, 0.85);
-  img {
-    max-width: 100%;
-    max-height: 90vh;
-  }
-}
-.lightbox-close {
-  position: absolute;
-  top: 0.5rem;
-  right: 1rem;
-  border: 0;
-  background: none;
-  color: #fff;
-  font-size: 2.5rem;
-  cursor: pointer;
-}
-@media (max-width: 768px) {
-  .work-detail {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

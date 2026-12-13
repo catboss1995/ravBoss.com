@@ -227,3 +227,48 @@ describe('Storage bucket', () => {
     expect(rows[0].allowed_mime_types).toContain('image/webp')
   })
 })
+
+describe('恢復原版設計的欄位與相簿分類（20261214000000）', () => {
+  it('新增欄位存在，重跑不會出錯', async () => {
+    const { rows } = await db.query(
+      `select table_name, column_name from information_schema.columns
+        where table_schema = 'public'
+          and (table_name, column_name) in (('works','completed_on'),('works','duration'),('posts','is_featured'),
+                                            ('partners','card_bg_path'),('announcements','reward'))`
+    )
+    expect(rows).toHaveLength(5)
+  })
+
+  it('預設帶入原版五個分類與分類圖', async () => {
+    const { rows } = await db.query('select name, image_path from public.portfolio_categories order by sort_order')
+    expect(rows.map((r) => r.name)).toEqual(['全部', '場景插畫', '人物插畫', '手繪', '隨筆/塗鴉/梗圖'])
+    expect(rows[0].image_path).toBe(null) // 「全部」用網站內建圖
+    expect(rows.slice(1).every((r) => r.image_path.startsWith('seed/works/'))).toBe(true)
+  })
+
+  it('匿名只讀得到上架的分類，不能寫入', async () => {
+    await db.exec(`insert into public.portfolio_categories (name, is_published, sort_order) values ('草稿分類', false, 99)`)
+    await as('anon', async () => {
+      const { rows } = await db.query('select name from public.portfolio_categories')
+      expect(rows.map((r) => r.name)).not.toContain('草稿分類')
+      expect(rows).toHaveLength(5)
+      await expect(db.query(`insert into public.portfolio_categories (name) values ('x')`)).rejects.toThrow()
+      await expect(db.query(`update public.portfolio_categories set name = 'x'`)).rejects.toThrow()
+      await expect(db.query(`delete from public.portfolio_categories`)).rejects.toThrow()
+    })
+    await as('visitor', async () => {
+      await expect(db.query(`insert into public.portfolio_categories (name) values ('x')`)).rejects.toThrow(/row-level security/)
+      expect((await db.query(`update public.portfolio_categories set name = 'x'`)).affectedRows).toBe(0)
+    })
+    await db.exec(`delete from public.portfolio_categories where name = '草稿分類'`)
+  })
+
+  it('管理員可以新增、修改、刪除分類', async () => {
+    await as('admin', async () => {
+      const ins = await db.query(`insert into public.portfolio_categories (name, sort_order) values ('測試分類', 60) returning id`)
+      const id = ins.rows[0].id
+      expect((await db.query(`update public.portfolio_categories set image_path = 'categories/x.webp' where id = $1`, [id])).affectedRows).toBe(1)
+      expect((await db.query(`delete from public.portfolio_categories where id = $1`, [id])).affectedRows).toBe(1)
+    })
+  })
+})

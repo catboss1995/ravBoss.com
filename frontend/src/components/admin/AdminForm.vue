@@ -52,6 +52,14 @@
         />
 
         <input
+          v-if="f.type === 'date'"
+          :id="`f-${f.key}`"
+          v-model="draft[f.key]"
+          type="date"
+          class="input"
+        />
+
+        <input
           v-if="f.type === 'datetime'"
           :id="`f-${f.key}`"
           v-model="draft[f.key]"
@@ -162,6 +170,7 @@ for (const f of props.section.fields) {
   if ((f.type === 'links' || f.type === 'gallery') && !Array.isArray(draft[f.key])) draft[f.key] = []
   if (f.type === 'datetime') draft[f.key] = toLocalInput(draft[f.key])
   if (f.type === 'number' && draft[f.key] == null) draft[f.key] = ''
+  if (f.type === 'date') draft[f.key] = draft[f.key] ? String(draft[f.key]).slice(0, 10) : ''
 }
 const errors = ref([])
 

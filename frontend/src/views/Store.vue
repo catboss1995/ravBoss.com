@@ -1,10 +1,39 @@
+<style lang="scss" scoped>
+@use "../styles/store.scss" as *;
+
+// Supabase 版補充：商品圖、外部購買連結
+.product-image img {
+  display: block;
+  width: 100%;
+  height: 200px;
+  margin-bottom: 1rem;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+a.btn {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+}
+
+.soon {
+  color: #7f8c8d;
+  font-size: .8rem;
+}
+</style>
+
 <template>
   <div class="page-container">
-    <h1 class="page-title">公會市集 Goods</h1>
-    <p class="store-note">商品都在外部平台販售，點「前往購買」會開新分頁。</p>
+    <h1 class="page-title">商鋪 Artifact Shop</h1>
+
+    <div v-if="loading" class="loading">
+      <div class="spinner"></div>
+      <p>載入中...</p>
+    </div>
 
     <ContentState
-      v-if="status !== 'ok'"
+      v-else-if="status !== 'ok'"
       :status="status"
       :retry="load"
       icon="fa-store"
@@ -12,128 +41,108 @@
       empty-text="目前沒有上架中的商品，有新品時會在這裡和告示板公告。"
     />
 
-    <template v-else>
-      <div v-if="categories.length > 1" class="filters" role="group" aria-label="依分類篩選">
+    <div v-else>
+      <div class="store-categories" role="group" aria-label="依分類篩選">
         <button
-          v-for="c in ['全部', ...categories]"
-          :key="c"
+          v-for="category in categories"
+          :key="category"
           type="button"
-          :class="['btn', { 'btn-primary': selected === c }]"
-          :aria-pressed="selected === c"
-          @click="selected = c"
+          @click="selectedCategory = category"
+          :aria-pressed="selectedCategory === category"
+          :class="['btn', selectedCategory === category ? 'btn-primary' : '']"
         >
-          {{ c }}
+          {{ category }}
         </button>
       </div>
 
-      <ul class="products">
-        <li v-for="p in filtered" :key="p.id" class="product card">
-          <img
-            v-if="mediaUrl(p.image_path) && !broken[p.id]"
-            :src="mediaUrl(p.image_path)"
-            :alt="p.name"
-            loading="lazy"
-            class="product-image"
-            @error="broken[p.id] = true"
-          />
-          <div v-else class="product-noimage" aria-hidden="true"><i class="fas fa-box-open"></i></div>
-          <h2 class="card-title">{{ p.name }}</h2>
-          <p v-if="p.category" class="product-category">{{ p.category }}</p>
-          <p v-if="p.description" class="product-description">{{ p.description }}</p>
-          <div class="product-footer">
-            <span v-if="p.price != null" class="price">NT$ {{ Number(p.price).toLocaleString('en-US') }}</span>
-            <a
-              v-if="safeUrl(p.buy_url)"
-              :href="safeUrl(p.buy_url)"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-success"
-            >
-              前往購買 <i class="fas fa-up-right-from-square" aria-hidden="true"></i>
-            </a>
-            <span v-else class="soon">即將開賣</span>
+      <div class="products-grid grid grid-3">
+        <div
+          v-for="product in filteredProducts"
+          :key="product.id"
+          class="product-item card"
+        >
+          <div class="product-image">
+            <img
+              v-if="mediaUrl(product.image_path) && !broken[product.id]"
+              :src="mediaUrl(product.image_path)"
+              :alt="product.name"
+              loading="lazy"
+              @error="broken[product.id] = true"
+            />
+            <div v-else class="placeholder-image">
+              <p>{{ product.name }}</p>
+            </div>
           </div>
-        </li>
-      </ul>
-    </template>
+          <div class="product-info">
+            <h3 class="card-title">{{ product.name }}</h3>
+            <p class="product-category" v-if="product.category">{{ product.category }}</p>
+            <p class="product-description" v-if="product.description">{{ product.description }}</p>
+            <div class="product-price">
+              <span class="price" v-if="product.price != null">NT$ {{ Number(product.price).toLocaleString('en-US') }}</span>
+              <span v-else></span>
+              <a
+                v-if="safeUrl(product.buy_url)"
+                :href="safeUrl(product.buy_url)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-success"
+              >前往<br>購買</a>
+              <span v-else class="soon">即將開賣</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p v-if="filteredProducts.length === 0" class="product-description">這個分類目前沒有商品。</p>
+    </div>
   </div>
 </template>
 
-<script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+<script>
 import ContentState from '../components/ContentState.vue'
 import { listProducts, mediaUrl, safeUrl } from '../services/content'
-import { useLoader } from '../composables/useLoader'
+import { withDefaults } from '../services/categories'
 
-const { status, items, load } = useLoader(() => listProducts())
-const selected = ref('全部')
-const broken = reactive({})
-const categories = computed(() => [...new Set(items.value.map((p) => p.category).filter(Boolean))])
-const filtered = computed(() =>
-  selected.value === '全部' ? items.value : items.value.filter((p) => p.category === selected.value)
-)
-onMounted(load)
+// 原版的商品分類；商品有其他分類時自動補在後面
+const DEFAULT_CATEGORIES = ['全部', '魔法道具', '冒險裝備', '珍藏物品', '限量寶物']
+
+export default {
+  name: 'Store',
+  components: { ContentState },
+  data() {
+    return {
+      products: [],
+      status: 'loading',
+      broken: {},
+      selectedCategory: '全部'
+    }
+  },
+  computed: {
+    loading() {
+      return this.status === 'loading'
+    },
+    categories() {
+      return withDefaults(DEFAULT_CATEGORIES, this.products.map((p) => p.category))
+    },
+    filteredProducts() {
+      if (this.selectedCategory === '全部') {
+        return this.products
+      }
+      return this.products.filter(product => product.category === this.selectedCategory)
+    }
+  },
+  async mounted() {
+    await this.load()
+  },
+  methods: {
+    mediaUrl,
+    safeUrl,
+    async load() {
+      this.status = 'loading'
+      const r = await listProducts()
+      this.products = r.items
+      this.status = r.status
+    }
+  }
+}
 </script>
-
-<style scoped lang="scss">
-.store-note {
-  margin: -0.75rem 0 1.25rem;
-  color: #7a6a58;
-}
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
-}
-.products {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1.25rem;
-  padding: 0;
-  list-style: none;
-}
-.product {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-}
-.product-image,
-.product-noimage {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 6px;
-  margin-bottom: 0.75rem;
-}
-.product-noimage {
-  display: grid;
-  place-items: center;
-  background: #f1ebe2;
-  color: #b8a48a;
-  font-size: 2.5rem;
-}
-.product-category {
-  margin: -0.5rem 0 0.5rem;
-  color: #7a6a58;
-  font-size: 0.85rem;
-}
-.product-description {
-  flex: 1;
-  line-height: 1.6;
-}
-.product-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-.price {
-  font-weight: 700;
-  color: #3b2d23;
-}
-.soon {
-  color: #7a6a58;
-}
-</style>

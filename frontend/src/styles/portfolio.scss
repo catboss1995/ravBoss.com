@@ -1048,3 +1048,19 @@
     display: none; // 在小螢幕上隱藏縮圖
   }
 }
+// Supabase 版補充：分類沒有圖時的色卡、篩選後沒有作品、鍵盤焦點
+.category-fallback {
+  display: block;
+}
+
+.portfolio-empty {
+  padding: 2rem 1rem;
+  color: #7f8c8d;
+  text-align: center;
+}
+
+.filter-card:focus-visible,
+.portfolio-item:focus-visible {
+  outline: 3px solid #8f8f8f;
+  outline-offset: 2px;
+}

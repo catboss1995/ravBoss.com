@@ -20,11 +20,13 @@
         <div
           v-for="(card, i) in items"
           :key="card.id"
-          :class="['card-container', { 'image-ad': hasAd(card) && mediaUrl(card.ad_image_path) }]"
+          :class="['card-container', { active: activeCardId === card.id, 'image-ad': hasAd(card) && mediaUrl(card.ad_image_path) }]"
         >
-          <div class="business-card">
+          <div class="business-card"
+              @mouseenter="activeCardId = card.id"
+              @mouseleave="activeCardId = null">
             <div class="card-content">
-              <div class="card-image" :style="{ background: gradients[i % gradients.length] }">
+              <div class="card-image" :style="cardBackground(card, i)">
                 <div class="card-avatar">
                   <img v-if="mediaUrl(card.avatar_path)" :src="mediaUrl(card.avatar_path)" :alt="card.name" loading="lazy" />
                   <span v-else class="avatar-initial" aria-hidden="true">{{ card.name.slice(0, 1) }}</span>
@@ -43,7 +45,7 @@
                     rel="noopener noreferrer"
                     class="social-button text-button"
                   >
-                    {{ link.label.length > 10 ? link.label.slice(0, 10) : link.label }}
+                    {{ shortName(link.label) }}
                   </a>
                 </div>
               </div>
@@ -73,12 +75,13 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import ContentState from '../components/ContentState.vue'
 import { listPartners, mediaUrl, safeUrl } from '../services/content'
 import { useLoader } from '../composables/useLoader'
 
 const { status, items, load } = useLoader(() => listPartners())
+const activeCardId = ref(null) // 追蹤目前滑鼠停在哪張名片
 
 const gradients = [
   'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)',
@@ -93,6 +96,27 @@ const validLinks = (card) =>
     .map((l) => ({ label: String(l.label || '連結'), url: safeUrl(l.url) }))
     .filter((l) => l.url)
 const hasAd = (card) => Boolean(safeUrl(card.ad_url))
+
+// 名片上半部：後台有設背景圖就用圖，沒有就用漸層色
+function cardBackground(card, i) {
+  const bg = mediaUrl(card.card_bg_path)
+  if (bg) {
+    return {
+      backgroundImage: `url("${bg.replace(/"/g, '%22')}")`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat'
+    }
+  }
+  return { background: gradients[i % gradients.length] }
+}
+
+// 社群名稱的簡短版本（最多 10 個字）
+const SHORT_NAMES = { GitHub: 'Git', Twitter: '推特', 技術部落格: '網誌', Facebook: 'FB', facebook: 'FB', 臉書: 'FB' }
+function shortName(name) {
+  if (SHORT_NAMES[name]) return SHORT_NAMES[name]
+  return name.length > 10 ? name.slice(0, 10) : name
+}
 
 onMounted(load)
 </script>
