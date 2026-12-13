@@ -52,20 +52,20 @@
             </div>
 
             <div v-if="hasAd(card)" class="ad-section">
-              <a
-                :href="safeUrl(card.ad_url)"
-                target="_blank"
-                rel="noopener noreferrer"
-                :class="['ad-block', { 'ad-image-block': mediaUrl(card.ad_image_path) }]"
+              <!-- 有連結才是 <a>；只有宣傳圖或標題時照樣顯示，只是不能點 -->
+              <component
+                :is="safeUrl(card.ad_url) ? 'a' : 'div'"
+                v-bind="safeUrl(card.ad_url) ? { href: safeUrl(card.ad_url), target: '_blank', rel: 'noopener noreferrer' } : {}"
+                :class="['ad-block', { 'ad-image-block': mediaUrl(card.ad_image_path), 'ad-no-link': !safeUrl(card.ad_url) }]"
               >
                 <template v-if="mediaUrl(card.ad_image_path)">
-                  <img :src="mediaUrl(card.ad_image_path)" :alt="card.ad_title || card.name" class="ad-image" loading="lazy" />
-                  <div class="ad-text-overlay">
+                  <img :src="mediaUrl(card.ad_image_path)" :alt="card.ad_title || `${card.name} 宣傳圖`" class="ad-image" loading="lazy" />
+                  <div v-if="card.ad_title" class="ad-text-overlay">
                     <div class="ad-title">{{ card.ad_title }}</div>
                   </div>
                 </template>
                 <template v-else>{{ card.ad_title || '前往看看' }}</template>
-              </a>
+              </component>
             </div>
           </div>
         </div>
@@ -95,7 +95,8 @@ const validLinks = (card) =>
   (Array.isArray(card.links) ? card.links : [])
     .map((l) => ({ label: String(l.label || '連結'), url: safeUrl(l.url) }))
     .filter((l) => l.url)
-const hasAd = (card) => Boolean(safeUrl(card.ad_url))
+// 原版：有宣傳內容就顯示宣傳區塊。宣傳圖、標題、連結任一個有填就算
+const hasAd = (card) => Boolean(mediaUrl(card.ad_image_path) || safeUrl(card.ad_url) || card.ad_title)
 
 // 名片上半部：後台有設背景圖就用圖，沒有就用漸層色
 function cardBackground(card, i) {
@@ -132,9 +133,12 @@ onMounted(load)
   color: #5b4632;
   background: #fffaf2;
 }
+/* 只拿掉連結底線；文字顏色沿用 links.scss（社群按鈕白字、宣傳區塊 #333） */
 a.social-button,
 a.ad-block {
   text-decoration: none;
-  color: inherit;
+}
+.ad-no-link {
+  cursor: default;
 }
 </style>
