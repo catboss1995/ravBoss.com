@@ -41,6 +41,20 @@
       </div>
     </div>
 
+    <!-- 精選作品（後台勾選「精選」且已上架的作品） -->
+    <section v-if="featured.length" class="featured-works" aria-labelledby="featured-title">
+      <h2 id="featured-title" class="featured-heading">精選作品 Featured</h2>
+      <ul class="featured-list">
+        <li v-for="work in featured" :key="work.id">
+          <router-link :to="`/work/${work.id}`" class="featured-item">
+            <img v-if="mediaUrl(work.image_path)" :src="mediaUrl(work.image_path)" :alt="work.title" loading="lazy" />
+            <span class="featured-name">{{ work.title }}</span>
+          </router-link>
+        </li>
+      </ul>
+      <router-link to="/portfolio" class="btn">看全部作品</router-link>
+    </section>
+
     <!-- 完整布告欄區域 -->
     <section class="bulletin" aria-labelledby="bulletin-title">
       <div class="board-frame"
@@ -51,6 +65,7 @@
             <div class="filter-group">
               <button type="button" v-for="filter in filters" :key="filter.tag"
                 :class="['tag-filter', { 'is-active': activeFilter === filter.tag }]"
+                :aria-pressed="activeFilter === filter.tag"
                 @click="setActiveFilter(filter.tag)">
                 {{ filter.label }}
               </button>
@@ -72,8 +87,11 @@
           </div>
         </header>
 
+        <ContentState v-if="flyerStatus !== 'ok'" :status="flyerStatus" icon="fa-thumbtack"
+          empty-title="告示板目前是空的" empty-text="有新消息時會貼在這裡。" class="board-empty" />
+
         <!-- 輪播模式 -->
-        <div v-show="viewMode === 'carousel'" class="carousel-region" role="region" aria-roledescription="carousel"
+        <div v-if="flyerStatus === 'ok'" v-show="viewMode === 'carousel'" class="carousel-region" role="region" aria-roledescription="carousel"
           aria-label="置頂公告">
           <button class="nav-arrow prev" @click="slidePrev" :disabled="!canSlidePrev" aria-label="上一則">‹</button>
           <div class="carousel-viewport">
@@ -83,14 +101,15 @@
                 <article class="flyer-paper" :style="{ '--rand': getRandomRotation() }">
                   <div class="pin" aria-hidden="true"></div>
                   <h3 class="flyer-title">{{ flyer.title }}</h3>
-                  <p class="flyer-desc">{{ flyer.description }}</p>
+                  <p class="flyer-desc">{{ flyer.summary || flyer.body }}</p>
                   <ul class="flyer-tags">
-                    <li v-for="tag in flyer.tags" :key="tag" :class="{ 'tag-new': tag === 'New' }">{{ tag }}</li>
+                    <li v-if="flyer.is_important" class="tag-new">重要</li>
+                    <li v-for="tag in flyer.tags" :key="tag">{{ tag }}</li>
                   </ul>
                   <div class="flyer-meta">
-                    <span class="flyer-reward">{{ flyer.reward || '' }}</span>
-                    <time class="flyer-time" :title="new Date(flyer.postedAt).toLocaleString()">
-                      {{ formatTimeAgo(flyer.postedAt) }}
+                    <span class="flyer-reward">{{ flyer.category || '' }}</span>
+                    <time class="flyer-time" :datetime="flyer.published_at">
+                      {{ formatDate(flyer.published_at) }}
                     </time>
                   </div>
                 </article>
@@ -101,25 +120,26 @@
         </div>
 
         <!-- 網格模式 -->
-        <div v-show="viewMode === 'grid'" class="flyer-grid">
+        <ul v-if="flyerStatus === 'ok'" v-show="viewMode === 'grid'" class="flyer-grid">
           <li v-for="flyer in filteredFlyers" :key="flyer.id" class="flyer" tabindex="0"
             @click="goToAnnouncement(flyer.id)">
             <article class="flyer-paper" :style="{ '--rand': getRandomRotation() }">
               <div class="pin" aria-hidden="true"></div>
               <h3 class="flyer-title">{{ flyer.title }}</h3>
-              <p class="flyer-desc">{{ flyer.description }}</p>
+              <p class="flyer-desc">{{ flyer.summary || flyer.body }}</p>
               <ul class="flyer-tags">
-                <li v-for="tag in flyer.tags" :key="tag" :class="{ 'tag-new': tag === 'New' }">{{ tag }}</li>
+                <li v-if="flyer.is_important" class="tag-new">重要</li>
+                <li v-for="tag in flyer.tags" :key="tag">{{ tag }}</li>
               </ul>
               <div class="flyer-meta">
-                <span class="flyer-reward">{{ flyer.reward || '' }}</span>
-                <time class="flyer-time" :title="new Date(flyer.postedAt).toLocaleString()">
-                  {{ formatTimeAgo(flyer.postedAt) }}
+                <span class="flyer-reward">{{ flyer.category || '' }}</span>
+                <time class="flyer-time" :datetime="flyer.published_at">
+                  {{ formatDate(flyer.published_at) }}
                 </time>
               </div>
             </article>
           </li>
-        </div>
+        </ul>
 
         <!-- 查看更多按鈕 -->
         <div class="view-more-container">
@@ -133,162 +153,136 @@
 <script>
 import fantasyRiverScene from '../assets/fantasy-river-scene.jpg';
 import redWoodBackground from '../assets/woodBk02.png';
-import announcementService from '../services/announcementService';
+import ContentState from '../components/ContentState.vue';
+import { listAnnouncements, listFeaturedWorks, mediaUrl, formatDate } from '../services/content';
 
 export default {
   name: "Home",
+  components: { ContentState },
   data() {
     return {
-      // 布告欄完整資料
       flyers: [],
-
-      // 篩選器選項
-      filters: [
-        { tag: "all", label: "全部" },
-        { tag: "作品", label: "作品" },
-        { tag: "活動", label: "活動" },
-        { tag: "系統", label: "系統" },
-        { tag: "招募", label: "招募" }
-      ],
-
-      // 當前狀態
+      flyerStatus: "loading",
+      featured: [],
       activeFilter: "all",
       searchKeyword: "",
       viewMode: "carousel",
       currentIndex: 0,
       visibleCount: 3,
-      cardWidth: 350, // 增加卡片寬度
-      gap: 30      // 增加間距
+      cardWidth: 350,
+      gap: 30
     };
   },
   computed: {
-    // 英雄橫幅背景圖片
     heroBannerUrl() {
-      // 使用 assets 導入的圖片
       return fantasyRiverScene;
     },
-
-    // 布告欄背景圖片
     bulletinBgUrl() {
       return redWoodBackground;
     },
-
-    // 篩選後的資料
+    // 篩選按鈕依公告實際有的分類產生
+    filters() {
+      const cats = [...new Set(this.flyers.map(f => f.category).filter(Boolean))];
+      return [{ tag: "all", label: "全部" }, ...cats.map(c => ({ tag: c, label: c }))];
+    },
     filteredFlyers() {
       let filtered = this.flyers;
-
-      // 類別篩選
       if (this.activeFilter !== "all") {
-        filtered = filtered.filter(flyer =>
-          flyer.category === this.activeFilter ||
-          flyer.tags.includes(this.activeFilter)
+        filtered = filtered.filter(f => f.category === this.activeFilter || (f.tags || []).includes(this.activeFilter));
+      }
+      const keyword = this.searchKeyword.toLowerCase().trim();
+      if (keyword) {
+        filtered = filtered.filter(f =>
+          (f.title || "").toLowerCase().includes(keyword) ||
+          (f.summary || f.body || "").toLowerCase().includes(keyword)
         );
       }
-
-      // 關鍵字搜尋
-      if (this.searchKeyword.trim()) {
-        const keyword = this.searchKeyword.toLowerCase().trim();
-        filtered = filtered.filter(flyer =>
-          flyer.title.toLowerCase().includes(keyword) ||
-          flyer.description.toLowerCase().includes(keyword)
-        );
-      }
-
       return filtered;
     },
-
-    // 輪播顯示的資料
-    visibleFlyers() {
-      if (this.viewMode === "grid") {
-        return this.filteredFlyers;
-      }
-
-      // 輪播模式：顯示當前索引開始的指定數量
-      const start = this.currentIndex;
-      const end = start + this.visibleCount;
-      return this.filteredFlyers.slice(start, end);
-    },
-
-    // 是否可以向左滑動
     canSlidePrev() {
       return this.currentIndex > 0;
     },
-
-    // 是否可以向右滑動
     canSlideNext() {
       return this.currentIndex + this.visibleCount < this.filteredFlyers.length;
-    },
-
-    // 輪播容器樣式
-    carouselStyle() {
-      if (this.viewMode !== "carousel") return {};
-
-      const containerWidth = this.visibleCount * this.cardWidth + (this.visibleCount - 1) * this.gap;
-      return {
-        width: `${containerWidth}px`,
-        transform: `translateX(0px)`
-      };
     }
   },
-
   async mounted() {
-    // 從服務獲取布告欄數據
-    this.flyers = await announcementService.getAnnouncements();
+    const [a, w] = await Promise.all([listAnnouncements(9), listFeaturedWorks(6)]);
+    this.flyers = a.items;
+    this.flyerStatus = a.status;
+    this.featured = w.items;
   },
-
   methods: {
-    // 生成隨機旋轉角度，讓布告看起來更自然
+    mediaUrl,
+    formatDate,
     getRandomRotation() {
       return (Math.random() * 2 - 1).toFixed(2);
     },
-
-    // 格式化時間顯示
-    formatTimeAgo(timestamp) {
-      return announcementService.formatTimeAgo(timestamp);
-    },
-
-    // 篩選器切換
     setActiveFilter(tag) {
       this.activeFilter = tag;
-      this.currentIndex = 0; // 重置輪播位置
-    },
-
-    // 搜尋關鍵字
-    handleSearch() {
-      this.currentIndex = 0; // 重置輪播位置
-    },
-
-    // 清除搜尋
-    clearSearch() {
-      this.searchKeyword = "";
       this.currentIndex = 0;
     },
-
-    // 切換檢視模式
+    handleSearch() {
+      this.currentIndex = 0;
+    },
     setViewMode(mode) {
       this.viewMode = mode;
     },
-
-    // 向左滑動
     slidePrev() {
-      if (this.canSlidePrev) {
-        this.currentIndex = Math.max(0, this.currentIndex - 1);
-      }
+      if (this.canSlidePrev) this.currentIndex = Math.max(0, this.currentIndex - 1);
     },
-
-    // 向右滑動
     slideNext() {
       if (this.canSlideNext) {
         const maxIndex = this.filteredFlyers.length - this.visibleCount;
         this.currentIndex = Math.min(maxIndex, this.currentIndex + 1);
       }
     },
-
-    // 點擊公告跳轉（可以跳轉到告示板頁面的特定公告）
     goToAnnouncement(id) {
-      // 跳轉到告示板頁面，並傳遞公告ID
       this.$router.push(`/board?announcement=${id}`);
     }
   }
 };
 </script>
+<style scoped>
+.board-empty {
+  background: rgba(255, 250, 240, 0.9);
+  border-radius: 8px;
+  margin: 1rem 0;
+}
+.featured-works {
+  margin: 2rem 0;
+  text-align: center;
+}
+.featured-heading {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+.featured-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  list-style: none;
+}
+.featured-item {
+  display: block;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+  color: inherit;
+  text-decoration: none;
+}
+.featured-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.featured-name {
+  display: block;
+  padding: 0.5rem;
+  font-weight: 600;
+}
+</style>

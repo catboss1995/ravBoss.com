@@ -7,20 +7,20 @@ const base = process.env.SITE_BASE || '/ravBoss.com/'
 export default defineConfig({
   plugins: [vue()],
   base,
-  // 原始碼在 frontend/；不經打包、原樣複製到 dist 的靜態檔（robots.txt 等）放 frontend/public
+  // 原始碼在 frontend/；不經打包、原樣複製到 dist 的靜態檔（robots.txt、CNAME 等）放 frontend/public
   publicDir: 'frontend/public',
   server: {
-    port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true
-      }
-    }
+    port: 5173
   },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
     assetsDir: 'assets'
+  },
+  test: {
+    include: ['tests/**/*.test.js'],
+    environment: 'jsdom',
+    environmentMatchGlobs: [['tests/db/**', 'node']],
+    testTimeout: 30000
   }
 })

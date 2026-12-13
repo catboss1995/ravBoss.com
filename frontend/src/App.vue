@@ -5,7 +5,7 @@
 
 <template>
   <div id="app">
-    <nav class="navbar">
+    <nav v-if="!$route.meta.admin" class="navbar">
       <div class="nav-container">
         <!-- 漢堡選單按鈕 (僅在移動設備顯示) -->
         <div class="hamburger-menu" :class="{ 'active': mobileMenuOpen }" @click="toggleMobileMenu">
@@ -75,16 +75,9 @@
                 <div class="english">Friends Links</div>
               </div>
             </router-link>
-            <!-- <router-link to="/login" class="nav-link button-container forge-btn login-icon desktop-login" @click="closeMobileMenu">
-              <i class="fas fa-user"></i>
-            </router-link> -->
           </div>
         </div>
 
-        <!-- 移動設備上的登入按鈕 -->
-        <!-- <router-link to="/login" class="nav-link mobile-login-icon">
-          <i class="fas fa-user"></i>
-        </router-link> -->
       </div>
     </nav>
 
@@ -92,7 +85,7 @@
       <router-view />
     </main>
 
-    <footer class="footer">
+    <footer v-if="!$route.meta.admin" class="footer">
       <p>© 2025 RavBoss.com | 鴉行會版權所有</p>
     </footer>
   </div>
@@ -108,10 +101,8 @@ export default {
     };
   },
   mounted() {
-    console.log('App mounted');
     // 使用 nextTick 確保 DOM 已渲染
     this.$nextTick(() => {
-      console.log('Logo 元素:', this.$refs.logoTilt);
       this.initTilt();
     });
     
@@ -137,8 +128,7 @@ export default {
     },
     
     initTilt() {
-      if (this.$refs.logoTilt && window.innerWidth > 768) {
-        console.log('初始化 tilt 效果');
+      if (this.$refs.logoTilt && window.innerWidth > 768 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         
         // 確保沒有其他樣式覆蓋我們的 transform-style
         this.$refs.logoTilt.style.transformStyle = 'preserve-3d';
@@ -153,11 +143,6 @@ export default {
           reset: true,        // 當鼠標離開時重置傾斜
           perspective: 800,   // 減小透視值，使 3D 效果更明顯
         });
-        
-        // 添加檢查
-        console.log('Tilt 實例創建狀態:', !!this.$refs.logoTilt.vanillaTilt);
-      } else {
-        console.warn('Logo 元素不存在或視窗寬度過小，無法初始化 tilt 效果');
       }
     },
     

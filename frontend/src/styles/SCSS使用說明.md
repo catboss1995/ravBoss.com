@@ -15,7 +15,6 @@ src/styles/
 ├── board.scss # 告示板頁面樣式
 ├── terms.scss         # 委託契約頁面樣式
 ├── links.scss         # 冒險者頁面樣式
-└── login.scss         # 登入頁面樣式
 ```
 
 ## 如何在 Vue 元件中使用
@@ -56,7 +55,6 @@ src/styles/
 | Board.vue | board.scss | 告示板頁面 |
 | Terms.vue | terms.scss | 委託契約頁面 |
 | Links.vue | links.scss | 冒險者頁面 |
-| Login.vue | login.scss | 登入頁面 |
 
 ## 特點
 

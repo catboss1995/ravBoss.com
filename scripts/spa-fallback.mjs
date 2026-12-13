@@ -8,7 +8,7 @@ const dist = 'dist'
 const index = join(dist, 'index.html')
 if (!existsSync(index)) throw new Error('dist/index.html 不存在，請先 vite build')
 
-const routes = ['about', 'portfolio', 'commission', 'board', 'store', 'links', 'terms', 'news']
+const routes = ['about', 'portfolio', 'commission', 'board', 'store', 'links', 'terms', 'news', 'admin']
 for (const r of routes) {
   mkdirSync(join(dist, r), { recursive: true })
   copyFileSync(index, join(dist, r, 'index.html'))
