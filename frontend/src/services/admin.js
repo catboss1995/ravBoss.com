@@ -28,6 +28,64 @@ export async function sendMagicLink(email) {
   )
 }
 
+// ---- 密碼登入 ----
+
+export const MIN_PASSWORD_LENGTH = 8
+export const MAX_PASSWORD_LENGTH = 72 // Supabase（bcrypt）上限
+
+// 把 Supabase Auth 的錯誤轉成中文；登入失敗一律同一句，不透露帳號是否存在、是否設過密碼
+export function authErrorMessage(error, context = 'login') {
+  const code = error?.code || ''
+  const msg = String(error?.message || error || '')
+  const status = error?.status
+  if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || status === 429 || /rate limit|too many/i.test(msg)) {
+    return '嘗試次數太多，請過幾分鐘再試。'
+  }
+  if (/failed to fetch|network|timeout/i.test(msg)) return '連不上登入服務，請檢查網路後再試。'
+  if (context === 'login') return '信箱或密碼不正確。如果還沒設定過密碼，請用下方的「忘記密碼？寄登入連結給我」登入。'
+  if (context === 'password') {
+    if (code === 'same_password' || /different from the old/i.test(msg)) return '新密碼不能和目前的密碼相同。'
+    if (code === 'weak_password' || /weak|should be at least|characters/i.test(msg)) return '密碼強度不足，請改用更長、混合英數與符號的密碼。'
+    if (code === 'reauthentication_needed' || /reauthenticat/i.test(msg)) return '為了安全，請先登出，再用登入連結重新登入後立刻變更密碼。'
+    if (code === 'session_not_found' || code === 'session_expired' || status === 401 || status === 403) return '登入已過期，請重新登入後再試。'
+    return '密碼更新失敗，請稍後再試。'
+  }
+  return '操作失敗，請稍後再試。'
+}
+
+export async function signInWithPassword(email, password) {
+  let result
+  try {
+    result = await need().auth.signInWithPassword({ email: String(email || '').trim(), password })
+  } catch (e) {
+    throw new Error(authErrorMessage(e, 'login'))
+  }
+  if (result.error) throw new Error(authErrorMessage(result.error, 'login'))
+  return result.data.session
+}
+
+// 回傳錯誤訊息陣列；空陣列代表可以送出
+export function validateNewPassword(password, confirm) {
+  const errors = []
+  const p = String(password || '')
+  if (p.length < MIN_PASSWORD_LENGTH) errors.push(`密碼至少要 ${MIN_PASSWORD_LENGTH} 個字元`)
+  if (p.length > MAX_PASSWORD_LENGTH) errors.push(`密碼最多 ${MAX_PASSWORD_LENGTH} 個字元`)
+  if (p && p.trim() !== p) errors.push('密碼開頭或結尾不能有空白')
+  if (p !== String(confirm || '')) errors.push('兩次輸入的密碼不一樣')
+  return errors
+}
+
+export async function updatePassword(password) {
+  let result
+  try {
+    result = await need().auth.updateUser({ password })
+  } catch (e) {
+    throw new Error(authErrorMessage(e, 'password'))
+  }
+  if (result.error) throw new Error(authErrorMessage(result.error, 'password'))
+  return result.data.user
+}
+
 export async function getSession() {
   return check(await need().auth.getSession()).session
 }
