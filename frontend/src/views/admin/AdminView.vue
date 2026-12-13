@@ -15,19 +15,48 @@
     <!-- 登入 -->
     <div v-else-if="phase === 'signed-out'" class="admin-card">
       <h1>內容管理後台</h1>
-      <template v-if="!linkSent">
-        <p>輸入管理員信箱，我們會寄一封登入連結給你，點信裡的連結就會回到這裡並登入。不需要記密碼。</p>
-        <form class="login-form" @submit.prevent="requestLink">
+      <!-- 主要：信箱＋密碼 -->
+      <template v-if="loginMode === 'password'">
+        <form class="login-form" @submit.prevent="loginWithPassword">
           <label for="admin-email" class="label">管理員信箱</label>
-          <input id="admin-email" v-model="email" type="email" autocomplete="email" required class="input" />
+          <input id="admin-email" v-model="email" type="email" autocomplete="username" required class="input" />
+          <label for="admin-password" class="label">密碼</label>
+          <input
+            id="admin-password"
+            v-model="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            class="input"
+          />
+          <button type="submit" class="abtn primary" :disabled="signingIn">{{ signingIn ? '登入中…' : '登入' }}</button>
+        </form>
+        <p v-if="authError" class="flash error" role="alert">{{ authError }}</p>
+        <p class="login-alt">
+          <button type="button" class="link-button" @click="switchMode('magic')">忘記密碼？寄登入連結給我</button>
+        </p>
+      </template>
+
+      <!-- 備援：寄登入連結（magic link） -->
+      <template v-else-if="!linkSent">
+        <p>輸入管理員信箱，我們會寄一封登入連結給你，點信裡的連結就會回到這裡並登入。登入後可以到「帳號設定」重新設定密碼。</p>
+        <form class="login-form" @submit.prevent="requestLink">
+          <label for="admin-email-link" class="label">管理員信箱</label>
+          <input id="admin-email-link" v-model="email" type="email" autocomplete="email" required class="input" />
           <button type="submit" class="abtn primary" :disabled="sending">{{ sending ? '寄送中…' : '寄登入連結' }}</button>
         </form>
         <p v-if="authError" class="flash error" role="alert">{{ authError }}</p>
+        <p class="login-alt">
+          <button type="button" class="link-button" @click="switchMode('password')">← 改用密碼登入</button>
+        </p>
       </template>
       <template v-else>
         <p class="flash ok" role="status">如果這個信箱是管理員帳號，登入連結已經寄出。請到信箱點連結（記得看垃圾郵件匣）。</p>
-        <p class="admin-muted">請用同一個瀏覽器開啟連結。</p>
-        <button type="button" class="abtn ghost" @click="linkSent = false">換一個信箱</button>
+        <p class="admin-muted">請用同一個瀏覽器開啟連結。登入後可以到「帳號設定」設定新密碼。</p>
+        <p class="login-alt">
+          <button type="button" class="link-button" @click="linkSent = false">換一個信箱</button>
+          <button type="button" class="link-button" @click="switchMode('password')">← 改用密碼登入</button>
+        </p>
       </template>
     </div>
 
@@ -62,7 +91,8 @@
         </router-link>
       </nav>
 
-      <div v-if="current === 'commission'" class="commission-admin">
+      <AccountSettings v-if="current === 'account'" :email="session?.user?.email" />
+      <div v-else-if="current === 'commission'" class="commission-admin">
         <CommissionSettings />
         <AdminSection :section="sectionByKey.commission_prices" />
       </div>
@@ -76,9 +106,18 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AdminSection from '../../components/admin/AdminSection.vue'
 import CommissionSettings from '../../components/admin/CommissionSettings.vue'
+import AccountSettings from '../../components/admin/AccountSettings.vue'
 import { sections, sectionByKey } from '../../components/admin/adminSchema'
 import { isSupabaseConfigured, supabaseProblem } from '../../lib/supabase'
-import { sendMagicLink, getSession, onAuthChange, signOut, checkIsAdmin } from '../../services/admin'
+import {
+  sendMagicLink,
+  signInWithPassword,
+  authErrorMessage,
+  getSession,
+  onAuthChange,
+  signOut,
+  checkIsAdmin
+} from '../../services/admin'
 import '../../styles/admin.scss'
 
 const route = useRoute()
@@ -88,7 +127,8 @@ const problem = supabaseProblem
 
 const navItems = [
   ...sections.filter((s) => s.key !== 'commission_prices'),
-  { key: 'commission', label: '委託鐵匠鋪', icon: 'fa-fire' }
+  { key: 'commission', label: '委託鐵匠鋪', icon: 'fa-fire' },
+  { key: 'account', label: '帳號設定', icon: 'fa-user-gear' }
 ]
 const current = computed(() => {
   const key = route.params.section
@@ -98,6 +138,9 @@ const current = computed(() => {
 const phase = ref('checking')
 const session = ref(null)
 const email = ref('')
+const password = ref('')
+const loginMode = ref('password')
+const signingIn = ref(false)
 const sending = ref(false)
 const linkSent = ref(false)
 const authError = ref('')
@@ -118,6 +161,26 @@ async function evaluate(s) {
   }
 }
 
+function switchMode(mode) {
+  loginMode.value = mode
+  linkSent.value = false
+  authError.value = ''
+}
+
+async function loginWithPassword() {
+  authError.value = ''
+  signingIn.value = true
+  try {
+    const s = await signInWithPassword(email.value, password.value)
+    password.value = ''
+    if (phase.value === 'signed-out') await evaluate(s)
+  } catch (e) {
+    authError.value = e.message
+  } finally {
+    signingIn.value = false
+  }
+}
+
 async function requestLink() {
   authError.value = ''
   sending.value = true
@@ -127,7 +190,8 @@ async function requestLink() {
   } catch (e) {
     // 不是管理員帳號時 Supabase 會回錯誤；為了不洩漏哪些信箱存在，畫面一樣顯示「已寄出」
     if (/signups not allowed|user not found|otp_disabled/i.test(e.message)) linkSent.value = true
-    else authError.value = `寄送失敗：${e.message}`
+    else if (/rate limit|too many|429/i.test(e.message)) authError.value = authErrorMessage(e)
+    else authError.value = '寄送失敗，請稍後再試。'
   } finally {
     sending.value = false
   }

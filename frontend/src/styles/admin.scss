@@ -36,6 +36,44 @@
     color: var(--a-muted);
   }
 
+  .login-alt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+  }
+  .link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--a-muted);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      color: var(--a-accent);
+    }
+  }
+
+  .account-settings {
+    .admin-form {
+      max-width: 460px;
+      padding: 1.25rem 1.5rem;
+      border-radius: 12px;
+      background: var(--a-bg);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+    .form-actions {
+      position: static;
+    }
+    h3 {
+      margin: 0 0 0.25rem;
+      font-size: 1.1rem;
+    }
+  }
+
   .login-form {
     display: flex;
     flex-direction: column;

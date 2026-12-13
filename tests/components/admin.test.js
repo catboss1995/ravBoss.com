@@ -7,7 +7,9 @@ const s = vi.hoisted(() => ({
   session: null,
   isAdmin: false,
   rows: [],
-  calls: []
+  calls: [],
+  loginOk: false,
+  passwordError: null
 }))
 
 vi.mock('../../frontend/src/lib/supabase', () => ({
@@ -29,6 +31,17 @@ vi.mock('../../frontend/src/services/admin', async (orig) => {
     onAuthChange: vi.fn(() => () => {}),
     checkIsAdmin: vi.fn(async () => s.isAdmin),
     sendMagicLink: vi.fn(async (email) => s.calls.push(['magic', email])),
+    signInWithPassword: vi.fn(async (email, password) => {
+      s.calls.push(['password-login', email, password])
+      if (!s.loginOk) throw new Error(real.authErrorMessage({ code: 'invalid_credentials', status: 400 }, 'login'))
+      s.session = { access_token: 't', user: { id: 'u1', email } }
+      return s.session
+    }),
+    updatePassword: vi.fn(async (password) => {
+      s.calls.push(['updatePassword', password])
+      if (s.passwordError) throw new Error(real.authErrorMessage(s.passwordError, 'password'))
+      return { id: 'u1' }
+    }),
     signOut: vi.fn(async () => s.calls.push(['signOut'])),
     listAll: vi.fn(async (table) => (s.calls.push(['list', table]), s.rows)),
     updateFields: vi.fn(async (table, id, values) => {
@@ -47,7 +60,7 @@ const AdminView = (await import('../../frontend/src/views/admin/AdminView.vue'))
 const mountAdmin = (path = '/admin') => mountAt(AdminView, path, '/admin/:section?')
 
 beforeEach(() => {
-  Object.assign(s, { configured: true, session: null, isAdmin: false, rows: [], calls: [] })
+  Object.assign(s, { configured: true, session: null, isAdmin: false, rows: [], calls: [], loginOk: false, passwordError: null })
 })
 
 describe('AdminView', () => {
@@ -58,15 +71,48 @@ describe('AdminView', () => {
     expect(w.text()).toContain('docs/supabase-setup.md')
   })
 
-  it('未登入：顯示 magic link 登入表單，沒有密碼欄位', async () => {
+  it('未登入：主要是信箱＋密碼登入，成功後進後台', async () => {
+    s.isAdmin = true
+    s.loginOk = true
     const w = await mountAdmin()
-    expect(w.find('input[type="email"]').exists()).toBe(true)
+    expect(w.find('#admin-email').exists()).toBe(true)
+    expect(w.find('#admin-password').attributes('type')).toBe('password')
+    expect(w.find('#admin-password').attributes('autocomplete')).toBe('current-password')
+    expect(w.find('button[type="submit"]').text()).toBe('登入')
+    await w.find('#admin-email').setValue('owner@test.invalid')
+    await w.find('#admin-password').setValue('placeholder-pass')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(s.calls).toContainEqual(['password-login', 'owner@test.invalid', 'placeholder-pass'])
+    expect(w.text()).toContain('內容管理')
+    expect(w.find('.admin-nav').exists()).toBe(true)
+  })
+
+  it('密碼登入失敗：中文訊息、不透露帳號是否存在', async () => {
+    const w = await mountAdmin()
+    await w.find('#admin-email').setValue('nobody@test.invalid')
+    await w.find('#admin-password').setValue('wrong-pass')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    const msg = w.find('.flash.error').text()
+    expect(msg).toContain('信箱或密碼不正確')
+    expect(msg).not.toMatch(/不存在|找不到|not found|invalid/i)
+    expect(w.find('.admin-nav').exists()).toBe(false)
+  })
+
+  it('忘記密碼：小連結切到 magic link 備援，可以再切回密碼登入', async () => {
+    const w = await mountAdmin()
+    const forgot = w.findAll('button.link-button').find((b) => b.text() === '忘記密碼？寄登入連結給我')
+    expect(forgot).toBeTruthy()
+    await forgot.trigger('click')
     expect(w.find('input[type="password"]').exists()).toBe(false)
-    await w.find('input[type="email"]').setValue('someone@test.invalid')
+    await w.find('#admin-email-link').setValue('someone@test.invalid')
     await w.find('form').trigger('submit')
     await flushPromises()
     expect(s.calls).toContainEqual(['magic', 'someone@test.invalid'])
     expect(w.text()).toContain('登入連結已經寄出')
+    await w.findAll('button.link-button').find((b) => b.text() === '← 改用密碼登入').trigger('click')
+    expect(w.find('#admin-password').exists()).toBe(true)
   })
 
   it('登入了但不是管理員：顯示沒有權限，不載入資料', async () => {
@@ -85,7 +131,7 @@ describe('AdminView', () => {
     ]
     const w = await mountAdmin('/admin/works')
     const tabs = w.findAll('.admin-tab').map((t) => t.text())
-    expect(tabs).toEqual(['冒險相簿', '冒險日誌', '公會市集', '布告總覽', '商會夥伴', '委託鐵匠鋪'])
+    expect(tabs).toEqual(['冒險相簿', '冒險日誌', '公會市集', '布告總覽', '商會夥伴', '委託鐵匠鋪', '帳號設定'])
     expect(s.calls).toContainEqual(['list', 'works'])
     const items = w.findAll('.item')
     expect(items.length).toBe(2)
@@ -155,5 +201,47 @@ describe('AdminView', () => {
     await form.trigger('submit')
     await flushPromises()
     expect(s.calls.find((c) => c[0] === 'settings')[1]).toMatchObject({ is_open: true, form_url: 'https://forms.gle/abc' })
+  })
+
+  it('帳號設定：兩次密碼要一致、至少 8 碼，通過才呼叫 updateUser', async () => {
+    s.session = { access_token: 't', user: { id: 'u1', email: 'owner@test.invalid' } }
+    s.isAdmin = true
+    const w = await mountAdmin('/admin/account')
+    expect(w.text()).toContain('設定／變更密碼')
+    expect(w.text()).toContain('owner@test.invalid')
+    const form = w.find('.account-settings form')
+    expect(w.find('#acc-new-password').attributes('autocomplete')).toBe('new-password')
+    expect(w.find('#acc-confirm-password').attributes('autocomplete')).toBe('new-password')
+
+    await w.find('#acc-new-password').setValue('short')
+    await w.find('#acc-confirm-password').setValue('short')
+    await form.trigger('submit')
+    expect(w.find('.errors').text()).toContain('密碼至少要 8 個字元')
+
+    await w.find('#acc-new-password').setValue('long-enough-1')
+    await w.find('#acc-confirm-password').setValue('long-enough-2')
+    await form.trigger('submit')
+    expect(w.find('.errors').text()).toContain('兩次輸入的密碼不一樣')
+    expect(s.calls.some((c) => c[0] === 'updatePassword')).toBe(false)
+
+    await w.find('#acc-confirm-password').setValue('long-enough-1')
+    await form.trigger('submit')
+    await flushPromises()
+    expect(s.calls).toContainEqual(['updatePassword', 'long-enough-1'])
+    expect(w.find('.flash.ok').text()).toContain('密碼已更新')
+    expect(w.find('#acc-new-password').element.value).toBe('')
+    expect(w.find('#acc-confirm-password').element.value).toBe('')
+  })
+
+  it('帳號設定：Supabase 拒絕時顯示中文原因', async () => {
+    s.session = { access_token: 't', user: { id: 'u1', email: 'owner@test.invalid' } }
+    s.isAdmin = true
+    s.passwordError = { code: 'same_password', status: 422, message: 'New password should be different from the old password.' }
+    const w = await mountAdmin('/admin/account')
+    await w.find('#acc-new-password').setValue('same-as-before')
+    await w.find('#acc-confirm-password').setValue('same-as-before')
+    await w.find('.account-settings form').trigger('submit')
+    await flushPromises()
+    expect(w.find('.flash.error').text()).toBe('新密碼不能和目前的密碼相同。')
   })
 })
