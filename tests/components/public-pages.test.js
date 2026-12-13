@@ -155,6 +155,29 @@ describe('有資料時', () => {
     expect(w.findAll('.social-button').length).toBe(1)
   })
 
+  it('Links 只有宣傳圖（沒有標題、連結）也顯示宣傳區塊，圖片走 Storage 公開網址', async () => {
+    fixtures.result = {
+      status: 'ok',
+      items: [
+        { id: 6, name: '神川紀也', links: [{ label: '網頁', url: 'https://portaly.cc/x' }, { label: 'Facebook', url: 'https://facebook.com/x' }, { label: 'X', url: 'https://x.com/x' }], ad_title: null, ad_url: null, ad_image_path: 'seed/partners/ads06.jpg' },
+        { id: 7, name: '有連結', links: [], ad_title: '預購中', ad_url: 'https://forms.gle/abc', ad_image_path: null },
+        { id: 8, name: '沒宣傳', links: [], ad_title: null, ad_url: null, ad_image_path: null }
+      ]
+    }
+    const w = await mountAt(Links)
+    const cards = w.findAll('.card-container')
+    const img = cards[0].find('.ad-section img.ad-image')
+    expect(img.attributes('src')).toBe('https://cdn.test/seed/partners/ads06.jpg')
+    expect(cards[0].classes()).toContain('image-ad')
+    expect(cards[0].find('.ad-section a').exists()).toBe(false)
+    expect(cards[0].find('.ad-text-overlay').exists()).toBe(false)
+    expect(cards[1].find('.ad-section a').attributes('href')).toBe('https://forms.gle/abc')
+    expect(cards[1].find('.ad-section').text()).toBe('預購中')
+    expect(cards[2].find('.ad-section').exists()).toBe(false)
+    // 每顆社群按鈕都有文字
+    expect(cards[0].findAll('.social-button').map((b) => b.text())).toEqual(['網頁', 'FB', 'X'])
+  })
+
   it('Home 布告欄空的時候顯示空狀態', async () => {
     const w = await mountAt(Home)
     expect(w.text()).toContain('告示板目前是空的')
