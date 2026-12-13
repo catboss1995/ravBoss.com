@@ -1,11 +1,14 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-// https://vitejs.dev/config/
+// 部署路徑：GitHub Pages 專案頁是 /ravBoss.com/；改用自訂網域（CNAME）時以 SITE_BASE=/ 建置。
+const base = process.env.SITE_BASE || '/ravBoss.com/'
+
 export default defineConfig({
   plugins: [vue()],
-  // 修改基礎路徑以匹配 GitHub Pages 的部署路徑
-  base: '/ravBoss.com/',  
+  base,
+  // 原始碼在 frontend/；不經打包、原樣複製到 dist 的靜態檔（robots.txt 等）放 frontend/public
+  publicDir: 'frontend/public',
   server: {
     port: 5173,
     proxy: {
@@ -16,13 +19,8 @@ export default defineConfig({
     }
   },
   build: {
-    outDir: 'dist',  // 輸出到當前目錄下的 dist 資料夾
-    // 確保 Vite 正確處理資源路徑
-    assetsDir: 'assets',
-    rollupOptions: {
-      output: {
-        manualChunks: undefined
-      }
-    }
+    outDir: 'dist',
+    emptyOutDir: true,
+    assetsDir: 'assets'
   }
 })

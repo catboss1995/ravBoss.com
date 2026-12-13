@@ -70,7 +70,7 @@
 
       <div v-if="filteredPosts.length === 0" class="no-posts">
         <div class="no-posts-icon">
-          <GiScrollUnfurled />
+          <i class="fas fa-scroll" aria-hidden="true"></i>
         </div>
         <h3>暫無冒險記錄</h3>
         <p>這個分類還沒有任何冒險故事，敬請期待！</p>
@@ -199,11 +199,9 @@
 
 <script>
 import axios from 'axios'
-import { GiScrollUnfurled } from 'react-icons/gi'
 
 export default {
   components: {
-    GiScrollUnfurled
   },
   name: 'News',
   data() {

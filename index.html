@@ -3,23 +3,19 @@
 
 <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./frontend/src/assets/LOGO-s.png" />
+    <link rel="icon" type="image/png" href="/frontend/src/assets/LOGO-s.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RavBoss.com</title>
     <!-- Font Awesome CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- 添加 vanilla-tilt CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
     <script>
+        // 舊版用 hash 路由（/#/portfolio），轉成正式路徑，舊連結不會壞
         (function () {
-            (function () {
-                var params = new URLSearchParams(window.location.search);
-                var p = params.get('p');
-                if (p) {
-                    // 以 History API 還原原始路由
-                    window.history.replaceState(null, '', p);
-                }
-            })();
+            var h = window.location.hash;
+            if (h.indexOf('#/') === 0) {
+                var base = '%BASE_URL%';
+                window.history.replaceState(null, '', base.replace(/\/$/, '') + h.slice(1));
+            }
         })();
     </script>
 </head>
