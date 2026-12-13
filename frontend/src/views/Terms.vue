@@ -130,11 +130,9 @@
                     <div class="step-circle">
                       <i class="fas fa-envelope"></i>
                     </div>
-                    <div class="step-title">寄出委託信</div>
+                    <div class="step-title">填寫委託表單</div>
                     <div class="step-details">
-                      仕事信箱<br>
-                      <span class="email">catboss1995@aol.com</span><br>
-                      <router-link to="/commission" class="link">點此直接填表寄信</router-link>
+                      <router-link to="/commission" class="link">前往委託鐵匠鋪填表</router-link>
                     </div>
                   </div>
                   
@@ -302,8 +300,8 @@
             <section class="terms-section" ref="contact">
               <h2>9. 聯絡資訊</h2>
               <p>
-                如對本條款有任何疑問，請聯絡我們：<br>
-                Email: catboss1995@aol.com<br>
+                如對本條款有任何疑問，請透過<router-link to="/commission">委託頁</router-link>的表單，
+                或 <router-link to="/about">關於頁</router-link>列出的社群帳號私訊聯絡。
               </p>
             </section>
             

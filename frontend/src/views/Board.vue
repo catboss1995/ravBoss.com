@@ -6,101 +6,79 @@
   <div class="page-container">
     <h1 class="page-title">布告總覽 Boards</h1>
 
-    <div v-if="loading" class="loading">
-      <div class="spinner"></div>
-      <p>載入中...</p>
-    </div>
+    <ContentState
+      v-if="status !== 'ok'"
+      :status="status"
+      :retry="load"
+      icon="fa-thumbtack"
+      empty-title="告示板目前是空的"
+      empty-text="有新消息時會貼在這裡。"
+    />
 
     <div v-else class="board-container">
-      <!-- 篩選控制區 -->
       <div class="board-controls">
-        <div class="filter-group">
-          <button 
-            type="button" 
-            v-for="filter in filters"
-            :key="filter.tag"
-            :class="['tag-filter', { 'is-active': activeFilter === filter.tag }]"
-            @click="setActiveFilter(filter.tag)"
+        <div v-if="categories.length > 1" class="filter-group" role="group" aria-label="依分類篩選">
+          <button
+            v-for="c in ['全部', ...categories]"
+            :key="c"
+            type="button"
+            :class="['tag-filter', { 'is-active': selected === c }]"
+            :aria-pressed="selected === c"
+            @click="selected = c"
           >
-            {{ filter.label }}
+            {{ c }}
           </button>
         </div>
         <div class="search-group">
-          <input 
-            type="search" 
-            v-model="searchKeyword"
-            placeholder="搜尋公告..." 
-            aria-label="搜尋公告" 
-            @input="handleSearch"
-          />
+          <input v-model="keyword" type="search" placeholder="搜尋公告..." aria-label="搜尋公告" />
         </div>
       </div>
 
-      <!-- 公告列表 -->
       <div class="announcements-list">
         <div
-          v-for="announcement in filteredAnnouncements"
-          :key="announcement.id"
-          :id="`announcement-${announcement.id}`"
+          v-for="a in filtered"
+          :id="`announcement-${a.id}`"
+          :key="a.id"
           class="announcement-item card"
-          @click="openAnnouncementModal(announcement)"
-          :class="{ 'important-announcement': announcement.important }"
-          :style="{ '--rand': getRandomRotation() }"
+          :class="{ 'important-announcement': a.is_important, highlighted: highlightId === String(a.id) }"
+          tabindex="0"
+          @click="current = a"
+          @keydown.enter="current = a"
         >
           <div class="announcement-header">
-            <h3 class="card-title">{{ announcement.title }}</h3>
-
+            <h3 class="card-title">{{ a.title }}</h3>
             <div class="date-badge-container">
-              <div v-if="announcement.important" class="important-badge">重要</div>
-              <span class="announcement-date">{{ formatTimeAgo(announcement.postedAt) }}</span>
+              <div v-if="a.is_important" class="important-badge">重要</div>
+              <time class="announcement-date" :datetime="a.published_at">{{ formatDate(a.published_at) }}</time>
             </div>
           </div>
-
           <div class="announcement-content">
-            <p class="announcement-description">{{ announcement.description }}</p>
-            <div class="announcement-full-content">
-              <p>{{ announcement.content }}</p>
-            </div>
-            
-            <div class="announcement-tags">
-              <span 
-                v-for="tag in announcement.tags" 
-                :key="tag" 
-                class="tag"
-                :class="{ 'tag-new': tag === 'New' }"
-              >
-                {{ tag }}
-              </span>
-            </div>
-            
-            <div class="announcement-reward" v-if="announcement.reward">
-              <span class="reward-label">{{ announcement.reward }}</span>
+            <p class="announcement-description">{{ a.summary || a.body }}</p>
+            <div v-if="a.tags?.length" class="announcement-tags">
+              <span v-for="tag in a.tags" :key="tag" class="tag">{{ tag }}</span>
             </div>
           </div>
         </div>
 
-        <div v-if="filteredAnnouncements.length === 0" class="no-announcements">
+        <div v-if="filtered.length === 0" class="no-announcements">
           <p>告示板上暫時沒有符合條件的公告</p>
         </div>
       </div>
 
-      <!-- 燈窗：顯示完整公告內容 -->
-      <div v-if="showAnnouncementModal" class="announcement-modal-overlay" @click="closeAnnouncementModal">
+      <div v-if="current" class="announcement-modal-overlay" role="dialog" aria-modal="true" :aria-label="current.title" @click="current = null">
         <div class="announcement-modal-container" @click.stop>
-          <button @click="closeAnnouncementModal" class="modal-close">×</button>
-          <img v-if="selectedAnnouncement.image" :src="selectedAnnouncement.image" alt="公告圖片" class="announcement-modal-image" />
-          <img v-else-if="pixabayImage" :src="pixabayImage" alt="公告圖片" class="announcement-modal-image" />
-          <div v-else class="announcement-modal-placeholder">
-            <i class="fas fa-image"></i>
-            <span>{{ selectedAnnouncement.title }}</span>
-          </div>
-          <h1>{{ selectedAnnouncement.title }}</h1>
+          <button type="button" class="modal-close" aria-label="關閉" @click="current = null">×</button>
+          <img v-if="mediaUrl(current.image_path)" :src="mediaUrl(current.image_path)" alt="" class="announcement-modal-image" />
+          <h1>{{ current.title }}</h1>
           <div class="date-badge-container">
-            <span class="announcement-date">{{ formatTimeAgo(selectedAnnouncement.postedAt) }}</span>
+            <time class="announcement-date" :datetime="current.published_at">{{ formatDate(current.published_at) }}</time>
           </div>
-          <p>{{ selectedAnnouncement.content }}</p>
-          <div class="announcement-tags">
-            <span v-for="tag in selectedAnnouncement.tags" :key="tag" class="tag">{{ tag }}</span>
+          <p v-for="(p, i) in paragraphs(current.body || current.summary)" :key="i" class="pre-line">{{ p }}</p>
+          <p v-if="safeUrl(current.link_url)">
+            <a :href="safeUrl(current.link_url)" target="_blank" rel="noopener noreferrer" class="btn btn-primary">查看詳情</a>
+          </p>
+          <div v-if="current.tags?.length" class="announcement-tags">
+            <span v-for="tag in current.tags" :key="tag" class="tag">{{ tag }}</span>
           </div>
         </div>
       </div>
@@ -108,165 +86,41 @@
   </div>
 </template>
 
-<script>
-import announcementService from "../services/announcementService";
-import axios from 'axios';
+<script setup>
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import ContentState from '../components/ContentState.vue'
+import { listAnnouncements, mediaUrl, formatDate, paragraphs, safeUrl } from '../services/content'
+import { useLoader } from '../composables/useLoader'
 
-export default {
-  name: "Board",
-  data() {
-    return {
-      announcements: [],
-      loading: true,
-      
-      // 篩選器選項
-      filters: [
-        { tag: "all", label: "全部" },
-        { tag: "作品", label: "作品" },
-        { tag: "活動", label: "活動" },
-        { tag: "系統", label: "系統" },
-        { tag: "招募", label: "招募" }
-      ],
-      
-      // 當前狀態
-      activeFilter: "all",
-      searchKeyword: "",
-      showAnnouncementModal: false,
-      selectedAnnouncement: null,
-      pixabayImage: null,
-    };
-  },
-  
-  computed: {
-    // 篩選後的公告
-    filteredAnnouncements() {
-      let filtered = this.announcements;
-      
-      // 類別篩選
-      if (this.activeFilter !== "all") {
-        filtered = filtered.filter(announcement => 
-          announcement.category === this.activeFilter || 
-          announcement.tags.includes(this.activeFilter)
-        );
-      }
-      
-      // 關鍵字搜尋
-      if (this.searchKeyword.trim()) {
-        const keyword = this.searchKeyword.toLowerCase().trim();
-        filtered = filtered.filter(announcement => 
-          announcement.title.toLowerCase().includes(keyword) ||
-          announcement.description.toLowerCase().includes(keyword) ||
-          announcement.content.toLowerCase().includes(keyword)
-        );
-      }
-      
-      return filtered;
-    }
-  },
-  
-  async mounted() {
-    await this.fetchAnnouncements();
-    
-    // 檢查URL參數是否有特定公告ID
-    const announcementId = this.$route.query.announcement;
-    if (announcementId) {
-      this.$nextTick(() => {
-        const element = document.getElementById(`announcement-${announcementId}`);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          // 添加高亮效果
-          element.classList.add('highlighted');
-          setTimeout(() => {
-            element.classList.remove('highlighted');
-          }, 3000);
-        }
-      });
-    }
-  },
-  
-  methods: {
-    async fetchAnnouncements() {
-      try {
-        // 直接從服務獲取布告欄數據
-        this.announcements = await announcementService.getAnnouncements();
-      } catch (error) {
-        console.error("獲取公告失敗:", error);
-        // 即使獲取失敗，也使用服務中的默認數據
-        this.announcements = announcementService.defaultAnnouncements;
-      } finally {
-        this.loading = false;
-      }
-    },
-    
-    // 生成隨機旋轉角度，讓布告看起來更自然
-    getRandomRotation() {
-      return (Math.random() * 2 - 1).toFixed(2);
-    },
-    
-    // 格式化時間顯示
-    formatTimeAgo(timestamp) {
-      return announcementService.formatTimeAgo(timestamp);
-    },
-    
-    // 篩選器切換
-    setActiveFilter(tag) {
-      this.activeFilter = tag;
-    },
-    
-    // 搜尋關鍵字
-    handleSearch() {
-      // 搜尋邏輯在 computed 中實現
-    },
-    
-    // 打開燈窗顯示公告詳情
-    openAnnouncementModal(announcement) {
-      this.selectedAnnouncement = announcement;
-      this.showAnnouncementModal = true;
-      if (!announcement.image) {
-        this.fetchPixabayImage(announcement.title);
-      }
-    },
-    // 關閉燈窗
-    closeAnnouncementModal() {
-      this.showAnnouncementModal = false;
-      this.selectedAnnouncement = null;
-    },
-    async fetchPixabayImage(query) {
-      try {
-        // 使用多個免費圖片服務作為替代方案
-        const imageServices = [
-          // Lorem Picsum - 隨機高質量圖片
-          () => `https://picsum.photos/800/400?random=${Date.now()}`,
-          
-          // Placeholder.com - 簡潔的佔位圖
-          () => `https://via.placeholder.com/800x400/4A90E2/FFFFFF?text=${encodeURIComponent(query)}`,
-          
-          // Placehold.co - 更美觀的佔位圖
-          () => `https://placehold.co/800x400/667eea/FFFFFF/png?text=${encodeURIComponent(query)}`,
-          
-          // 本地圖片資源
-          () => {
-            const localImages = [
-              './src/assets/ads01.jpg',
-              './src/assets/ads02.jpg', 
-              './src/assets/ads06.jpg',
-              './src/assets/fantasy-river-scene.jpg',
-              './src/assets/logo02.jpg'
-            ];
-            return localImages[Math.floor(Math.random() * localImages.length)];
-          }
-        ];
-        
-        // 隨機選擇一個圖片服務
-        const randomService = imageServices[Math.floor(Math.random() * imageServices.length)];
-        this.pixabayImage = randomService();
-        
-      } catch (error) {
-        console.warn('圖片獲取失敗，使用默認圖片:', error);
-        // 最終備選方案
-        this.pixabayImage = 'https://via.placeholder.com/800x400/95a5a6/FFFFFF?text=公告圖片';
-      }
-    },
-  },
-};
+const route = useRoute()
+const { status, items, load } = useLoader(() => listAnnouncements())
+const selected = ref('全部')
+const keyword = ref('')
+const current = ref(null)
+const highlightId = ref(route.query.announcement ? String(route.query.announcement) : null)
+
+const categories = computed(() => [...new Set(items.value.map((a) => a.category).filter(Boolean))])
+const filtered = computed(() => {
+  const k = keyword.value.trim().toLowerCase()
+  return items.value.filter((a) => {
+    if (selected.value !== '全部' && a.category !== selected.value) return false
+    if (!k) return true
+    return [a.title, a.summary, a.body].some((t) => (t || '').toLowerCase().includes(k))
+  })
+})
+
+onMounted(async () => {
+  await load()
+  if (highlightId.value) {
+    await nextTick()
+    document.getElementById(`announcement-${highlightId.value}`)?.scrollIntoView({ block: 'center' })
+  }
+})
 </script>
+
+<style scoped>
+.pre-line {
+  white-space: pre-line;
+}
+</style>

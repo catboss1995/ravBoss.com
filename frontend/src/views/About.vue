@@ -29,7 +29,8 @@
           讓我們一起踏上創作的冒險旅程！
         </p>
         <ul>
-          <li>魔法信件: catboss1995@aol.com</li>
+          <li>委託：請到 <router-link to="/commission">委託鐵匠鋪</router-link> 填寫委託表單</li>
+          <li>其他事情：歡迎透過下方社群帳號私訊</li>
         </ul>
 
         <h3>社群連結</h3>

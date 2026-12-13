@@ -24,23 +24,31 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Test
+        run: npm test
 
       - name: Build
         run: npm run build
         env:
           # 專案頁路徑；之後若改用自訂網域，改成 / 並加 frontend/public/CNAME
           SITE_BASE: /ravBoss.com/
+          # Supabase 連線（見 docs/supabase-setup.md）。放在 repo 的 Variables 或 Secrets 都可以；
+          # 沒設定時照樣建置成功，網站顯示「內容準備中」。只能放 anon / publishable key。
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
 
       - name: Check build output
         run: |
           test -f dist/index.html
           test -f dist/404.html
           test -f dist/about/index.html
+          test -f dist/admin/index.html
           grep -q '/ravBoss.com/assets/' dist/index.html
 
       - name: Upload Pages artifact
