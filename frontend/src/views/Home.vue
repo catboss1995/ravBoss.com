@@ -23,18 +23,21 @@
     <!-- 修復中間三個卡片區域 -->
     <div class="features">
       <div class="card">
+        <span class="card-icon" aria-hidden="true"><i class="fas fa-store"></i></span>
         <h3 class="card-title">公會市集</h3>
         <p>探索各種珍稀物品和裝備，尋找你需要的冒險道具。</p>
         <router-link to="/store" class="btn">進入市集</router-link>
       </div>
 
       <div class="card">
+        <span class="card-icon" aria-hidden="true"><i class="fas fa-book-open"></i></span>
         <h3 class="card-title">冒險日誌</h3>
         <p>記錄著每一次冒險的精彩瞬間和創作軌跡。</p>
         <router-link to="/news" class="btn">翻閱日誌</router-link>
       </div>
 
       <div class="card">
+        <span class="card-icon" aria-hidden="true"><i class="fas fa-users"></i></span>
         <h3 class="card-title">冒險者</h3>
         <p>認識更多志同道合的冒險夥伴，一起踏上旅程。</p>
         <router-link to="/links" class="btn">尋找夥伴</router-link>
@@ -250,50 +253,76 @@ export default {
   margin: 1rem 0;
 }
 .featured-works {
-  margin: 0 0 3rem;
+  margin: 0 0 4.5rem;
   padding: 0 2rem;
   text-align: center;
 }
 .featured-heading {
-  margin: 0 0 1.5rem;
-  color: #333333;
-  font-family: 'Cinzel', serif;
-  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin: 0 0 2rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  letter-spacing: .1em;
 }
-/* 精選作品：沿用上方三張卡片（.features .card）的外觀 */
+.featured-heading::before,
+.featured-heading::after {
+  content: "";
+  flex: 0 1 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--brass));
+}
+.featured-heading::after {
+  background: linear-gradient(90deg, var(--brass), transparent);
+}
 .featured-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 2rem;
+  gap: 1.75rem;
   padding: 0;
-  margin: 0 0 1.5rem;
+  margin: 0 0 2rem;
   list-style: none;
 }
 .featured-item {
+  position: relative;
   display: block;
   overflow: hidden;
-  border-radius: 10px;
-  background: #f8f8f8;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  background: var(--card-background);
+  border: 1px solid var(--line);
+  box-shadow: var(--box-shadow);
   color: inherit;
   text-decoration: none;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
 }
 .featured-item:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(42, 36, 31, .18);
 }
 .featured-item img {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+  transition: transform .6s ease;
+}
+.featured-item:hover img {
+  transform: scale(1.05);
 }
 .featured-name {
   display: block;
-  padding: 0.9rem;
-  color: #333333;
+  padding: 1rem;
+  color: var(--ink);
+  font-family: var(--font-serif);
   font-weight: 600;
+  letter-spacing: .1em;
+  border-top: 1px solid var(--line);
+}
+.featured-works > .btn {
+  padding: .7rem 2rem;
 }
 @media (max-width: 768px) {
   .featured-works {
@@ -306,7 +335,8 @@ export default {
 }
 @media (prefers-reduced-motion: reduce) {
   .featured-item,
-  .featured-item:hover {
+  .featured-item:hover,
+  .featured-item img {
     transition: none;
     transform: none;
   }

@@ -12,88 +12,119 @@ $gray-900: #222222; // 最深的灰色，接近黑色
 
 // 英雄橫幅區域
 .hero-banner {
-  height: 500px;
-  background-size: cover;
-  background-position: center;
   position: relative;
-  margin-bottom: 3rem;
-  
+  min-height: 540px;
+  margin-bottom: 4rem;
+  overflow: hidden;
+  border-radius: 20px;
+  background-size: cover;
+  background-position: center 40%;
+  box-shadow: 0 20px 50px rgba(42, 36, 31, .25);
+
   .hero-overlay {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.4);
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    background:
+      radial-gradient(ellipse at center, rgba(20, 16, 12, .3) 0%, rgba(20, 16, 12, .6) 100%),
+      linear-gradient(180deg, rgba(20, 16, 12, .1) 40%, rgba(20, 16, 12, .6) 100%);
   }
-  
+
+  // 內框裝飾線
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(201, 167, 106, .45);
+    border-radius: 12px;
+    pointer-events: none;
+  }
+
   .hero-content {
-    text-align: center;
-    color: #fff;
-    max-width: 800px;
+    position: relative;
+    max-width: 920px;
     padding: 2rem;
-    
+    color: #fff;
+    text-align: center;
+    animation: hero-rise .9s ease-out both;
+
     .hero-title {
-      font-size: 3rem;
-      font-family: 'Cinzel', serif;
-      margin-bottom: 0.5rem;
-      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      margin-bottom: .75rem;
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: .06em;
+      line-height: 1.2;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, .5);
     }
-    
+
     .hero-subtitle {
-      font-family: 'Cinzel', serif;
-      font-size: 1.8rem;
-      margin-bottom: 1rem;
-      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
-    }
-    
-    .hero-description {
-      font-size: 1.2rem;
-      margin-bottom: 2rem;
-      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
-    }
-    
-    .hero-buttons {
       display: flex;
+      align-items: center;
       justify-content: center;
       gap: 1rem;
-      
+      margin-bottom: 1rem;
+      color: var(--brass-light);
+      font-family: var(--font-serif);
+      font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+      font-weight: 600;
+      letter-spacing: .2em;
+
+      &::before,
+      &::after {
+        content: "";
+        width: 48px;
+        height: 1px;
+        background: currentColor;
+        opacity: .7;
+      }
+    }
+
+    .hero-description {
+      margin-bottom: 2.25rem;
+      color: rgba(255, 255, 255, .88);
+      font-size: 1.05rem;
+      letter-spacing: .04em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, .5);
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+
       .btn {
-        padding: 0.8rem 1.5rem;
-        border-radius: 30px;
+        padding: .85rem 2rem;
+        border-radius: 999px;
+        font-weight: 700;
+        letter-spacing: .1em;
         text-decoration: none;
-        font-weight: bold;
-        transition: all 0.3s ease;
-        background-color: rgba($gray-200, 0.8);
-        color: $gray-800;
-        
-        &:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-          background-color: $gray-500;
-          color: $gray-100;
-        }
-        
+        transition: all .3s ease;
+
         &.btn-primary {
-          background-color: rgba($gray-200, 0.8);
-          color: $gray-800;
-          
+          color: #1f1a15;
+          background: linear-gradient(135deg, #d9bb83, var(--brass));
+          box-shadow: 0 8px 24px rgba(168, 131, 74, .35);
+
           &:hover {
-            background-color: $gray-500;
-            color: $gray-100;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(168, 131, 74, .5);
           }
         }
-        
+
         &.btn-success {
-          background-color: rgba($gray-200, 0.8);
-          color: $gray-800;
-          
+          color: #fff;
+          background: rgba(255, 255, 255, .08);
+          border: 1px solid rgba(255, 255, 255, .55);
+          backdrop-filter: blur(6px);
+
           &:hover {
-            background-color: $gray-500;
-            color: $gray-100;
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, .18);
+            border-color: #fff;
           }
         }
       }
@@ -101,57 +132,111 @@ $gray-900: #222222; // 最深的灰色，接近黑色
   }
 }
 
-// 修復首頁中間的三個卡片區域
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+// 首頁中間的三個卡片區域
 .features {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 2rem;
-  margin: 3rem 0;
+  gap: 1.75rem;
+  margin: 0 0 4.5rem;
   padding: 0 2rem;
-  
+
   .card {
-    background-color: $gray-100;
-    border-radius: 10px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    padding: 2rem;
-    text-align: center;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
     display: flex;
     flex-direction: column;
-    height: 250px; // 固定高度
-    
+    align-items: center;
+    margin: 0;
+    padding: 2.25rem 1.75rem 2rem;
+    overflow: hidden;
+    text-align: center;
+    background: var(--card-background);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--box-shadow);
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+
+    // 上方黃銅線
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 40%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--brass), transparent);
+      transform: translateX(-50%);
+      transition: width .4s ease;
+    }
+
     &:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      transform: translateY(-6px);
+      border-color: rgba(168, 131, 74, .4);
+      box-shadow: 0 18px 40px rgba(42, 36, 31, .14);
+
+      &::before { width: 100%; }
+      .card-icon { background: var(--ink); color: var(--brass-light); }
     }
-    
+
+    .card-icon {
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      margin-bottom: 1.1rem;
+      color: var(--brass);
+      font-size: 1.35rem;
+      background: rgba(168, 131, 74, .1);
+      border: 1px solid rgba(168, 131, 74, .3);
+      border-radius: 50%;
+      transition: all .3s ease;
+    }
+
     .card-title {
-      color: $gray-800;
-      margin-top: 0;
-      margin-bottom: 1rem;
-      font-size: 1.5rem;
+      margin: 0 0 .6rem;
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      letter-spacing: .12em;
     }
-    
+
     p {
-      color: $gray-700;
-      margin-bottom: 1.5rem;
       flex-grow: 1;
+      margin-bottom: 1.5rem;
+      color: var(--text-light);
+      font-size: .95rem;
     }
-    
+
     .btn {
-      display: inline-block;
-      background-color: rgba($gray-300, 0.8);
-      color: $gray-800;
-      padding: 0.5rem 1.5rem;
-      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      margin-top: auto;
+      padding: .55rem 1.4rem;
+      color: var(--ink);
+      font-size: .9rem;
       text-decoration: none;
-      transition: all 0.3s ease;
-      margin-top: auto; // 將按鈕推到底部
-      
+      background: transparent;
+      border: 1px solid rgba(42, 36, 31, .25);
+      border-radius: 999px;
+      transition: all .3s ease;
+
+      &::after {
+        content: "→";
+        transition: transform .3s ease;
+      }
+
       &:hover {
-        background-color: $gray-500;
-        color: $gray-100;
-        transform: translateY(-3px);
+        color: #fff;
+        background: var(--ink);
+        border-color: var(--ink);
+        transform: none;
+
+        &::after { transform: translateX(3px); }
       }
     }
   }
@@ -163,9 +248,10 @@ $gray-900: #222222; // 最深的灰色，接近黑色
   padding: 0 2rem;
   
   .board-frame {
-    padding: 2rem;
-    border-radius: 10px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    padding: 2.25rem;
+    border-radius: 18px;
+    border: 6px solid #3b2f25;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, .45), 0 20px 40px rgba(42, 36, 31, .25);
     background-size: cover;
     background-position: center;
     position: relative;
@@ -193,8 +279,10 @@ $gray-900: #222222; // 最深的灰色，接近黑色
     margin-bottom: 2rem;
     
     .board-title {
-      color: $gray-100;
-      font-size: 2rem;
+      color: #f4efe6;
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      letter-spacing: .08em;
       margin: 0;
       text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
     }
@@ -210,35 +298,38 @@ $gray-900: #222222; // 最深的灰色，接近黑色
         gap: 0.5rem;
         
         .tag-filter {
-          background-color: rgba($gray-200, 0.8);
-          border: none;
-          color: $gray-800;
+          background-color: rgba(244, 239, 230, .14);
+          color: #f4efe6;
+          border: 1px solid rgba(244, 239, 230, .25);
           padding: 0.3rem 0.8rem;
           border-radius: 20px;
           cursor: pointer;
           transition: all 0.3s ease;
           
           &:hover {
-            background-color: rgba($gray-300, 0.9);
+            background-color: rgba(244, 239, 230, .26);
           }
           
           &.is-active {
-            background-color: $gray-500;
-            color: $gray-100;
+            background-color: var(--brass);
+            border-color: var(--brass);
+            color: #1f1a15;
           }
         }
       }
       
       .search-group {
         input {
-          padding: 0.3rem 0.8rem;
-          border: none;
+          padding: 0.3rem 0.9rem;
           border-radius: 20px;
-          background-color: rgba($gray-100, 0.8);
+          color: #f4efe6;
+          background-color: rgba(0, 0, 0, .25);
+          border: 1px solid rgba(244, 239, 230, .25);
+          &::placeholder { color: rgba(244, 239, 230, .55); }
           
           &:focus {
             outline: none;
-            box-shadow: 0 0 0 2px rgba($gray-500, 0.5);
+            box-shadow: 0 0 0 2px rgba(168, 131, 74, .6);
           }
         }
       }
@@ -248,9 +339,9 @@ $gray-900: #222222; // 最深的灰色，接近黑色
         gap: 0.5rem;
         
         .mode-btn {
-          background-color: rgba($gray-200, 0.8);
-          border: none;
-          color: $gray-800;
+          background-color: rgba(244, 239, 230, .14);
+          color: #f4efe6;
+          border: 1px solid rgba(244, 239, 230, .25);
           padding: 0.3rem 0.8rem;
           border-radius: 20px;
           cursor: pointer;
@@ -261,12 +352,13 @@ $gray-900: #222222; // 最深的灰色，接近黑色
           }
           
           &:hover {
-            background-color: rgba($gray-300, 0.9);
+            background-color: rgba(244, 239, 230, .26);
           }
           
           &.is-active {
-            background-color: $gray-500;
-            color: $gray-100;
+            background-color: var(--brass);
+            border-color: var(--brass);
+            color: #1f1a15;
           }
         }
       }
@@ -285,9 +377,9 @@ $gray-900: #222222; // 最深的灰色，接近黑色
       top: 50%;
       transform: translateY(-50%);
       z-index: 10;
-      background-color: rgba($gray-200, 0.8);
-      border: none;
-      color: $gray-800;
+      background-color: rgba(244, 239, 230, .14);
+      color: #f4efe6;
+      border: 1px solid rgba(244, 239, 230, .25);
       width: 40px;
       height: 40px;
       border-radius: 50%;
@@ -299,8 +391,9 @@ $gray-900: #222222; // 最深的灰色，接近黑色
       transition: all 0.3s ease;
       
       &:hover {
-        background-color: $gray-500;
-        color: $gray-100;
+        background-color: var(--brass);
+        border-color: var(--brass);
+        color: #1f1a15;
       }
       
       &:disabled {
@@ -350,10 +443,11 @@ $gray-900: #222222; // 最深的灰色，接近黑色
     min-width: 280px; // 確保最小寬度
     
     .flyer-paper {
-      background-color: $gray-100;
-      padding: 1.5rem;
-      border-radius: 5px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      background-color: #f6eedd;
+      background-image: linear-gradient(180deg, rgba(255,255,255,.5), transparent 40%);
+      padding: 1.75rem 1.5rem 1.25rem;
+      border-radius: 4px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, .35);
       transition: transform 0.3s ease;
       transform: rotate(var(--rand, 0deg));
       position: relative;
@@ -386,16 +480,15 @@ $gray-900: #222222; // 最深的灰色，接近黑色
         transform: translateX(-50%);
         width: 12px;
         height: 12px;
-        background-color: $gray-500;
+        background: radial-gradient(circle at 35% 35%, #e0c48d, #8a6630);
         border-radius: 50%;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
       }
       
       .flyer-title {
         font-size: 1.1rem;
         margin-top: 0;
         margin-bottom: 0.5rem;
-        color: $gray-800;
       }
       
       .flyer-desc {
@@ -425,7 +518,7 @@ $gray-900: #222222; // 最深的灰色，接近黑色
           border-radius: 10px;
           
           &.tag-new {
-            background-color: $gray-600;
+            background-color: #8b3a2b;
             color: $gray-100;
           }
         }
@@ -457,8 +550,9 @@ $gray-900: #222222; // 最深的灰色，接近黑色
     
     .view-more-btn {
       display: inline-block;
-      background-color: rgba($gray-200, 0.8);
-      color: $gray-800;
+      background-color: rgba(244, 239, 230, .14);
+      color: #f4efe6;
+      border: 1px solid rgba(244, 239, 230, .25);
       padding: 0.8rem 2rem;
       border-radius: 30px;
       text-decoration: none;
@@ -466,8 +560,9 @@ $gray-900: #222222; // 最深的灰色，接近黑色
       font-weight: bold;
       
       &:hover {
-        background-color: $gray-500;
-        color: $gray-100;
+        background-color: var(--brass);
+        border-color: var(--brass);
+        color: #1f1a15;
         transform: translateY(-3px);
       }
     }
@@ -482,6 +577,8 @@ $gray-900: #222222; // 最深的灰色，接近黑色
   
   &.no-top-margin {
     padding-top: 0;
+    background: transparent;
+    box-shadow: none;
   }
 }
 
@@ -520,5 +617,36 @@ $gray-900: #222222; // 最深的灰色，接近黑色
     .hero-subtitle {
       font-size: 1.5rem;
     }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-banner .hero-content { animation: none; }
+}
+
+@media (max-width: 768px) {
+  .hero-banner {
+    min-height: 440px;
+    margin-bottom: 2.5rem;
+    border-radius: 14px;
+
+    &::after { inset: 8px; }
+  }
+
+  .hero-banner .hero-content .hero-subtitle {
+    letter-spacing: .1em;
+
+    &::before,
+    &::after { display: none; }
+  }
+
+  .features {
+    padding: 0 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .bulletin {
+    padding: 0 1rem;
+
+    .board-frame { padding: 1.25rem; }
   }
 }
