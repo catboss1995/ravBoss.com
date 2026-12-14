@@ -14,6 +14,12 @@
           <span></span>
         </div>
 
+        <!-- 手機版標頭品牌（桌面隱藏） -->
+        <router-link to="/" class="mobile-brand" @click="closeMobileMenu">
+          <img src="./assets/LOGO-s.png" alt="" aria-hidden="true" />
+          <span>RavBoss</span>
+        </router-link>
+
         <!-- 導航選單 (在桌面顯示為水平，在移動設備點擊漢堡選單後顯示為垂直) -->
         <div class="nav-links" :class="{ 'active': mobileMenuOpen }">
           <!-- 左側選單項目 -->
@@ -86,7 +92,18 @@
     </main>
 
     <footer v-if="!$route.meta.admin" class="footer">
-      <p>© 2025 RavBoss.com | 鴉行會版權所有</p>
+      <img class="footer-logo" src="./assets/LOGO-s.png" alt="" aria-hidden="true" />
+      <p class="footer-name">RavBoss</p>
+      <p class="footer-tagline">鴉行會・記錄每一個冒險瞬間與創作故事</p>
+      <nav class="footer-nav" aria-label="頁尾導覽">
+        <router-link to="/portfolio">冒險相簿</router-link>
+        <router-link to="/commission">委託鐵匠鋪</router-link>
+        <router-link to="/terms">委託契約</router-link>
+        <router-link to="/news">冒險日誌</router-link>
+        <router-link to="/store">公會市集</router-link>
+        <router-link to="/about">工會資訊</router-link>
+      </nav>
+      <p class="footer-copy">© 2025 RavBoss.com | 鴉行會版權所有</p>
     </footer>
   </div>
 </template>

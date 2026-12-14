@@ -8,18 +8,32 @@ $breakpoint-small: 480px;
   position: sticky;
   top: 0;
   z-index: 100;
-  padding: 24px 48px;
-  background: rgba(217, 217, 217, .8);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, .1);
-  border-radius: 0 0 20px 20px;
-  backdrop-filter: blur(10px);
+  padding: 10px 48px;
+  background: rgba(250, 246, 239, .82);
+  border-bottom: 1px solid rgba(42, 36, 31, .1);
+  box-shadow: 0 6px 24px rgba(42, 36, 31, .06);
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+
+  // 底部黃銅細線
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -1px;
+    width: min(560px, 60%);
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, var(--brass), transparent);
+    opacity: .7;
+  }
 
   .nav-container {
     display: flex;
     align-items: center;
     justify-content: center;
     max-width: 1200px;
-    height: 100px;
+    height: 88px;
     margin: 0 auto;
     position: relative;
   }
@@ -75,17 +89,17 @@ $breakpoint-small: 480px;
     .nav-group {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 6px;
       flex: 1;
       
       &.left-group {
         justify-content: flex-end;
-        padding-right: 20px;
+        padding-right: 28px;
       }
       
       &.right-group {
         justify-content: flex-start;
-        padding-left: 20px;
+        padding-left: 28px;
       }
     }
   }
@@ -106,8 +120,8 @@ $breakpoint-small: 480px;
 
     img {
       width: auto;
-      height: 100px;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .1));
+      height: 84px;
+      filter: drop-shadow(0 4px 10px rgba(42, 36, 31, .18));
       // Tilt.js 相關樣式 - 為眩光效果準備
       transform: translateZ(20px);
       transition: transform 0.3s ease;
@@ -138,26 +152,42 @@ $breakpoint-small: 480px;
     display: flex;
     justify-content: center;
     align-items: center;
-    min-width: 80px;
-    min-height: 70px;
-    padding: 10px 8px;
-    color: #333;
+    position: relative;
+    min-width: 84px;
+    min-height: 56px;
+    padding: 8px 10px;
+    color: var(--ink);
     text-decoration: none;
     background: transparent;
-    border: 2px solid transparent;
-    border-radius: 15px;
-    transition: all .3s ease;
+    border: 0;
+    border-radius: 10px;
+    transition: background-color .25s ease, color .25s ease;
+
+    // 底部指示線
+    &::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      width: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--brass);
+      transform: translateX(-50%);
+      transition: width .3s ease;
+    }
 
     &:hover {
-      background: rgba(255, 255, 255, .5);
-      border-color: rgba(0, 0, 0, .1);
-      transform: translateY(-2px);
+      background: rgba(168, 131, 74, .08);
+
+      &::before { width: 24px; }
     }
 
     &.router-link-active {
-      font-weight: 600;
-      background: rgba(255, 255, 255, .8);
-      border-color: rgba(0, 0, 0, .2);
+      background: rgba(168, 131, 74, .12);
+
+      &::before { width: 32px; }
+      .english { color: var(--brass); }
     }
 
     i {
@@ -175,18 +205,26 @@ $breakpoint-small: 480px;
     text-align: center;
 
     .chinese {
-      margin-bottom: 3px;
-      color: #333;
-      font-size: .9rem;
+      margin-bottom: 2px;
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: .95rem;
       font-weight: 600;
-      line-height: 1.2;
+      letter-spacing: .06em;
+      line-height: 1.3;
+      white-space: nowrap;
     }
 
     .english {
-      color: #666;
-      font-size: .7rem;
-      font-weight: 400;
+      color: var(--text-light);
+      font-family: "Cinzel", serif;
+      font-size: .62rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
       line-height: 1.2;
+      white-space: nowrap;
+      transition: color .25s ease;
     }
   }
 
@@ -211,13 +249,34 @@ $breakpoint-small: 480px;
   }
 }
 
+.navbar .mobile-brand {
+  display: none;
+}
+
 // 響應式設計
 @media (max-width: $breakpoint-mobile) {
+  .navbar .mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+
+    img {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
   .navbar {
-    padding: 16px 24px;
+    padding: 8px 16px;
 
     .nav-container {
-      height: 80px;
+      height: 64px;
     }
     
     // 顯示漢堡選單
@@ -254,7 +313,7 @@ $breakpoint-small: 480px;
       height: 100vh;
       flex-direction: column;
       justify-content: center;
-      background: rgba(217, 217, 217, .95);
+      background: rgba(250, 246, 239, .97);
       backdrop-filter: blur(10px);
       transform: translateX(-100%);
       transition: transform 0.3s ease;
@@ -294,10 +353,10 @@ $breakpoint-small: 480px;
 
 @media (max-width: $breakpoint-small) {
   .navbar {
-    padding: 12px 16px;
+    padding: 8px 12px;
     
     .nav-container {
-      height: 70px;
+      height: 60px;
     }
     
     .nav-logo img {
@@ -334,12 +393,71 @@ $breakpoint-small: 480px;
 
 // 頁腳樣式
 .footer {
-  padding: 20px;
-  margin-top: auto;
-  color: #666;
+  position: relative;
+  margin-top: 4rem;
+  padding: 3rem 1.5rem 2rem;
+  color: rgba(244, 239, 230, .7);
   text-align: center;
-  background: #f8f9fa;
-  border-top: 1px solid #dee2e6;
+  background: var(--wood);
+  background-image: radial-gradient(ellipse at top, rgba(168, 131, 74, .18), transparent 70%);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--brass), transparent);
+  }
+
+  .footer-logo {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: #f4efe6;
+    padding: 4px;
+    opacity: .9;
+  }
+
+  .footer-name {
+    margin-bottom: .25rem;
+    color: #f4efe6;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    letter-spacing: .12em;
+  }
+
+  .footer-tagline {
+    margin-bottom: 1.5rem;
+    font-size: .85rem;
+    letter-spacing: .08em;
+  }
+
+  .footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .25rem 1.5rem;
+    margin-bottom: 1.75rem;
+
+    a {
+      color: rgba(244, 239, 230, .8);
+      font-size: .9rem;
+      text-decoration: none;
+      transition: color .2s ease;
+
+      &:hover { color: var(--brass-light); }
+    }
+  }
+
+  .footer-copy {
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(244, 239, 230, .1);
+    font-size: .8rem;
+    letter-spacing: .05em;
+  }
 }
 
 // 基礎應用程式樣式
