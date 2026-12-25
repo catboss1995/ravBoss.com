@@ -1,182 +1,119 @@
 <style lang="scss" scoped>
 @use "../styles/news.scss" as *;
-
-.pre-line {
-  white-space: pre-line;
-}
-
-.news-state {
-  background: rgba(255, 255, 255, 0.92);
-  border-radius: 15px;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-}
-
-.no-posts-icon i {
-  font-size: inherit;
-}
 </style>
 
 <template>
-  <div class="news-container">
-    <div class="hero-section">
-      <h1 class="hero-title">冒險日誌 Adventure Journal</h1>
-      <p class="hero-subtitle">記錄每一次精彩的冒險旅程</p>
-    </div>
-
-    <!-- 分類篩選 -->
-    <div class="filter-section">
-      <div class="filter-tabs" role="group" aria-label="依分類篩選">
-        <button
-          type="button"
-          @click="selectedCategory = ''"
-          :aria-pressed="selectedCategory === ''"
-          :class="['filter-tab', { active: selectedCategory === '' }]"
-        >
-          全部
-        </button>
-        <button
-          v-for="c in categories"
-          :key="c"
-          type="button"
-          @click="selectedCategory = c"
-          :aria-pressed="selectedCategory === c"
-          :class="['filter-tab', { active: selectedCategory === c }]"
-        >
-          {{ c }}
-        </button>
-      </div>
-    </div>
-
-    <!-- 載入狀態 -->
-    <div v-if="loading" class="loading-container">
-      <div class="loading-spinner"></div>
-      <p>正在召喚冒險日誌...</p>
-    </div>
-
-    <!-- 文章列表 -->
-    <div v-else class="posts-section">
-      <ContentState
-        v-if="status !== 'ok'"
-        class="news-state"
-        :status="status"
-        :retry="fetchPosts"
-        icon="fa-scroll"
-        empty-title="還沒有日誌"
-        empty-text="第一篇冒險日誌正在寫，敬請期待。"
-      />
-
-      <template v-else>
-        <!-- 精選文章 -->
-        <div
-          v-if="featuredPost && selectedCategory === ''"
-          class="featured-post"
-          tabindex="0"
-          @click="openPost(featuredPost)"
-          @keydown.enter="openPost(featuredPost)"
-        >
-          <img v-if="coverOf(featuredPost)" :src="coverOf(featuredPost)" alt="精選文章封面" class="featured-image">
-          <div class="featured-content">
-            <span v-if="featuredPost.category" class="post-category" :class="categoryClass(featuredPost.category)">
-              {{ featuredPost.category }}
-            </span>
-            <h2 class="featured-title">{{ featuredPost.title }}</h2>
-            <p class="featured-excerpt">{{ getExcerpt(featuredPost) }}</p>
-            <div class="post-meta">
-              <img :src="authorAvatar" alt="作者頭像" class="author-avatar">
-              <span>{{ author }}</span>
-              <span style="margin: 0 10px;">•</span>
-              <time :datetime="featuredPost.published_at">{{ formatDate(featuredPost.published_at) }}</time>
-            </div>
-          </div>
-        </div>
-
-        <h2 v-if="selectedCategory === ''" class="blog-section-title">最新文章</h2>
-        <h2 v-else class="blog-section-title">{{ selectedCategory }}</h2>
-
-        <div v-if="filteredPosts.length === 0" class="no-posts">
-          <div class="no-posts-icon">
-            <i class="fas fa-scroll" aria-hidden="true"></i>
-          </div>
-          <h3>暫無冒險記錄</h3>
-          <p>這個分類還沒有任何冒險故事，敬請期待！</p>
-        </div>
-
-        <div v-else class="posts-grid">
-          <article
-            v-for="post in paginatedPosts"
-            :key="post.id"
-            class="post-card"
-            tabindex="0"
-            @click="openPost(post)"
-            @keydown.enter="openPost(post)"
-          >
-            <img v-if="coverOf(post)" :src="coverOf(post)" alt="文章封面" class="post-image" loading="lazy">
-
-            <div class="post-header">
-              <span v-if="post.category" class="post-category" :class="categoryClass(post.category)">
-                {{ post.category }}
-              </span>
-              <time class="post-date" :datetime="post.published_at">{{ formatDate(post.published_at) }}</time>
-            </div>
-
-            <h2 class="post-title">{{ post.title }}</h2>
-
-            <p class="post-excerpt">{{ getExcerpt(post) }}</p>
-
-            <div class="tag-list" v-if="post.tags && post.tags.length">
-              <span v-for="(tag, index) in post.tags.slice(0, 2)" :key="index" class="tag">
-                #{{ tag }}
-              </span>
-            </div>
-
-            <div class="post-footer">
-              <div class="post-meta">
-                <img :src="authorAvatar" alt="作者頭像" class="author-avatar">
-                <span>{{ author }}</span>
-              </div>
-              <span class="read-more">閱讀更多 →</span>
-            </div>
-          </article>
-        </div>
-
-        <!-- 分頁控制 -->
-        <div v-if="totalPages > 1" class="pagination">
-          <button
-            type="button"
-            @click="currentPage = Math.max(1, currentPage - 1)"
-            :disabled="currentPage === 1"
-            class="pagination-btn"
-          >
-            ← 上一頁
-          </button>
-
-          <div class="pagination-numbers">
+  <div class="scene journal">
+    <div class="book leather">
+      <div class="pages">
+        <!-- 左頁：書名與目錄 -->
+        <div class="page page-left">
+          <h1>冒險日誌</h1>
+          <p class="page-en">Adventure Journal</p>
+          <svg class="compass" viewBox="0 0 200 200" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.2">
+              <circle cx="100" cy="100" r="78" /><circle cx="100" cy="100" r="72" stroke-dasharray="2 5.54" stroke-width="5" /><circle cx="100" cy="100" r="40" />
+              <path d="M100 100 145 55M100 100l45 45M100 100l-45 45M100 100 55 55" />
+            </g>
+            <path d="M100 8l13 79 79 13-79 13-13 79-13-79-79-13 79-13z" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path d="M100 8v92l13-13zM192 100h-92l13 13zM100 192v-92l-13 13zM8 100h92l-13-13z" fill="currentColor" />
+          </svg>
+          <p class="page-lede">記錄每一次精彩的冒險旅程</p>
+          <div class="contents" role="group" aria-label="依分類篩選">
+            <button type="button" :aria-pressed="selectedCategory === ''" :class="['chapter', { active: selectedCategory === '' }]" @click="selectedCategory = ''">
+              <span>全部</span><i aria-hidden="true"></i><span>{{ posts.length }}</span>
+            </button>
             <button
-              v-for="page in visiblePages"
-              :key="page"
+              v-for="c in categories"
+              :key="c"
               type="button"
-              @click="currentPage = page"
-              :class="['pagination-number', { active: currentPage === page }]"
+              :aria-pressed="selectedCategory === c"
+              :class="['chapter', { active: selectedCategory === c }]"
+              @click="selectedCategory = c"
             >
-              {{ page }}
+              <span>{{ c }}</span><i aria-hidden="true"></i><span>{{ countOf(c) }}</span>
             </button>
           </div>
-
-          <button
-            type="button"
-            @click="currentPage = Math.min(totalPages, currentPage + 1)"
-            :disabled="currentPage === totalPages"
-            class="pagination-btn"
-          >
-            下一頁 →
-          </button>
         </div>
-      </template>
+
+        <!-- 右頁：日誌內容 -->
+        <div class="page page-right">
+          <ContentState
+            v-if="status !== 'ok'"
+            class="blank-page"
+            :status="status"
+            :retry="fetchPosts"
+            icon="fa-feather"
+            empty-title="還沒有日誌"
+            empty-text="第一篇冒險日誌正在寫，敬請期待。"
+          />
+
+          <template v-else>
+            <h2 class="page-heading">{{ selectedCategory || '最新文章' }}</h2>
+
+            <!-- 精選文章 -->
+            <div
+              v-if="featuredPost && selectedCategory === '' && currentPage === 1"
+              class="featured-post"
+              tabindex="0"
+              @click="openPost(featuredPost)"
+              @keydown.enter="openPost(featuredPost)"
+            >
+              <img v-if="coverOf(featuredPost)" :src="coverOf(featuredPost)" alt="精選文章封面" class="featured-image">
+              <p class="entry-meta">
+                <span class="featured-mark">精選</span>
+                <time :datetime="featuredPost.published_at">{{ formatDate(featuredPost.published_at) }}</time>
+                <span v-if="featuredPost.category">{{ featuredPost.category }}</span>
+              </p>
+              <h3>{{ featuredPost.title }}</h3>
+              <p>{{ getExcerpt(featuredPost) }}</p>
+            </div>
+
+            <p v-if="filteredPosts.length === 0 && !(featuredPost && selectedCategory === '')" class="no-posts">這個分類還沒有任何冒險故事，敬請期待！</p>
+
+            <article
+              v-for="post in paginatedPosts"
+              :key="post.id"
+              class="post-card"
+              tabindex="0"
+              @click="openPost(post)"
+              @keydown.enter="openPost(post)"
+            >
+              <img v-if="coverOf(post)" :src="coverOf(post)" alt="文章封面" class="post-image" loading="lazy">
+              <div>
+                <p class="entry-meta">
+                  <time :datetime="post.published_at">{{ formatDate(post.published_at) }}</time>
+                  <span v-if="post.category">{{ post.category }}</span>
+                </p>
+                <h3>{{ post.title }}</h3>
+                <p>{{ getExcerpt(post) }}</p>
+                <p v-if="post.tags && post.tags.length" class="tag-list">
+                  <span v-for="tag in post.tags.slice(0, 2)" :key="tag">#{{ tag }}</span>
+                </p>
+              </div>
+            </article>
+
+            <nav v-if="totalPages > 1" class="pagination" aria-label="日誌分頁">
+              <button type="button" :disabled="currentPage === 1" @click="currentPage--">← 上一頁</button>
+              <button
+                v-for="page in visiblePages"
+                :key="page"
+                type="button"
+                :class="{ active: currentPage === page }"
+                :aria-current="currentPage === page ? 'page' : undefined"
+                @click="currentPage = page"
+              >{{ page }}</button>
+              <button type="button" :disabled="currentPage === totalPages" @click="currentPage++">下一頁 →</button>
+            </nav>
+          </template>
+        </div>
+      </div>
+      <span class="ribbon" aria-hidden="true"></span>
     </div>
 
     <!-- 文章詳情彈窗 -->
     <div v-if="selectedPost" class="post-modal" role="dialog" aria-modal="true" :aria-label="selectedPost.title" @click.self="closePost">
-      <div class="post-modal-content">
+      <div class="post-modal-content paper">
         <button type="button" @click="closePost" class="close-btn" aria-label="關閉">×</button>
 
         <img v-if="coverOf(selectedPost)" :src="coverOf(selectedPost)" alt="文章封面" class="modal-image">
@@ -188,14 +125,14 @@
           <time class="post-date" :datetime="selectedPost.published_at">{{ formatDate(selectedPost.published_at) }}</time>
         </div>
 
-        <h1 class="modal-title">{{ selectedPost.title }}</h1>
+        <h2 class="modal-title">{{ selectedPost.title }}</h2>
 
-        <div class="post-meta" style="padding: 0 2rem;">
+        <div class="post-meta">
           <img :src="authorAvatar" alt="作者頭像" class="author-avatar">
           <span>{{ author }}</span>
         </div>
 
-        <div class="tag-list" style="padding: 0 2rem;" v-if="selectedPost.tags && selectedPost.tags.length">
+        <div class="tag-list" v-if="selectedPost.tags && selectedPost.tags.length">
           <span v-for="(tag, index) in selectedPost.tags" :key="index" class="tag">
             #{{ tag }}
           </span>
@@ -250,7 +187,7 @@ export default {
       selectedCategory: '',
       selectedPost: null,
       currentPage: 1,
-      postsPerPage: 9,
+      postsPerPage: 5,
       author: 'RavBoss',
       authorAvatar
     }
@@ -327,6 +264,9 @@ export default {
     },
     coverOf(post) {
       return mediaUrl(post.cover_path)
+    },
+    countOf(category) {
+      return this.posts.filter((p) => p.category === category).length
     },
     categoryClass(category) {
       return CATEGORY_CLASSES[category] || ''

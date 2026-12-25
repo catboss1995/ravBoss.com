@@ -1,5 +1,6 @@
 // 冒險相簿／作品頁共用：把資料庫的 works 列轉成原版畫面用的欄位，並整理分類圖卡。
 import { mediaUrl, youtubeEmbedUrl, LICENSE_LABELS } from './content'
+import sizes from 'virtual:media-sizes'
 import allCategoryImg from '../assets/categories/all.webp'
 
 // 原版（職訓版）的分類與分類圖。後台「相簿分類」沒設定或資料表還沒建立時用這份。
@@ -54,6 +55,7 @@ export function toPortfolioWork(row) {
     category: row.category || '',
     description: row.description || '',
     image: mediaUrl(row.image_path),
+    size: sizes[row.image_path] || [],
     gallery,
     tags: row.tags || [],
     dimensions: row.dimensions || '',

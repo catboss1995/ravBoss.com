@@ -5,6 +5,13 @@
 
 <template>
   <div id="app">
+    <!-- 羊皮紙毛邊用的濾鏡（styles/materials.scss 的 .paper） -->
+    <svg class="tex-defs" aria-hidden="true">
+      <filter id="torn-edge" x="-4%" y="-4%" width="108%" height="108%">
+        <feTurbulence type="fractalNoise" baseFrequency=".022 .03" numOctaves="4" seed="4" />
+        <feDisplacementMap in="SourceGraphic" scale="13" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
     <nav v-if="!$route.meta.admin" class="navbar">
       <div class="nav-container">
         <!-- 漢堡選單按鈕 (僅在移動設備顯示) -->
@@ -89,6 +96,7 @@
     </nav>
 
     <main class="main-content">
+      <SceneBackdrop v-if="!$route.meta.admin && $route.path !== '/'" />
       <router-view v-slot="{ Component }">
         <transition :name="navigated ? 'page' : 'none'" :css="navigated" mode="out-in">
           <component :is="Component" />
@@ -101,7 +109,11 @@
 
     <footer v-if="!$route.meta.admin" class="footer">
       <EmberField :count="34" />
-      <img class="footer-logo" src="./assets/LOGO-s.png" alt="" aria-hidden="true" />
+      <FooterSky />
+      <div class="footer-badge" aria-hidden="true">
+        <svg viewBox="0 0 160 160"><path id="ring" fill="none" d="M80 80m-60 0a60 60 0 1 1 120 0a60 60 0 1 1-120 0" /><circle cx="80" cy="80" r="76" /><circle cx="80" cy="80" r="51" /><text textLength="370"><textPath href="#ring">RAVBOSS ✦ FORGE &amp; TALES ✦ SINCE 2025 ✦</textPath></text></svg>
+        <img src="./assets/LOGO-s.png" alt="" />
+      </div>
       <p class="footer-name">RavBoss</p>
       <p class="footer-tagline">鴉行會・記錄每一個冒險瞬間與創作故事</p>
       <nav class="footer-nav" aria-label="頁尾導覽">
@@ -120,11 +132,13 @@
 <script>
 import VanillaTilt from 'vanilla-tilt';
 import EmberField from './components/EmberField.vue';
+import FooterSky from './components/FooterSky.vue';
+import SceneBackdrop from './components/SceneBackdrop.vue';
 import { installSparks } from './motion/sparks';
 import { motionAllowed } from './motion/env';
 export default {
   name: "App",
-  components: { EmberField },
+  components: { EmberField, FooterSky, SceneBackdrop },
   data() {
     return {
       mobileMenuOpen: false,
@@ -177,8 +191,6 @@ export default {
         VanillaTilt.init(this.$refs.logoTilt, {
           max: 25,            // 增加最大傾斜角度
           speed: 300,         // 適中的速度
-          glare: true,        // 啟用眩光效果
-          "max-glare": 0.5,   // 增加眩光強度
           scale: 1.1,         // 增加懸停時的縮放比例
           reset: true,        // 當鼠標離開時重置傾斜
           perspective: 800,   // 減小透視值，使 3D 效果更明顯

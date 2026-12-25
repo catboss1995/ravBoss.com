@@ -92,8 +92,11 @@ describe('有資料時', () => {
     expect(w.find('.masonry-item .work-image').attributes('src')).toBe('https://cdn.test/seed/works/character_ligh.webp')
 
     await w.findAll('.filter-card')[1].trigger('click')
-    expect(w.findAll('.masonry-item').map((i) => i.find('.card-title').text())).toEqual(['森林'])
+    // 其他分類的作品留在頁面上但隱藏，圖片不必重新載入
+    const shown = () => w.findAll('.masonry-item').filter((i) => i.element.style.display !== 'none').map((i) => i.find('.card-title').text())
+    expect(shown()).toEqual(['森林'])
     await w.findAll('.filter-card')[0].trigger('click')
+    expect(shown()).toEqual(['師徒', '森林', '貓咪'])
 
     // 作品彈窗：主圖、圖庫（YouTube nocookie）、規格、創作過程、上一件／下一件
     await w.findAll('.masonry-item')[0].trigger('click')

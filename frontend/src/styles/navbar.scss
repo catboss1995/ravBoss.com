@@ -9,9 +9,9 @@ $breakpoint-small: 480px;
   top: 0;
   z-index: 100;
   padding: 10px 48px;
-  background: rgba(250, 246, 239, .82);
-  border-bottom: 1px solid rgba(42, 36, 31, .1);
-  box-shadow: 0 6px 24px rgba(42, 36, 31, .06);
+  background: rgba(12, 12, 24, .88);
+  border-bottom: 1px solid rgba(201, 167, 106, .2);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
   backdrop-filter: saturate(140%) blur(14px);
   -webkit-backdrop-filter: saturate(140%) blur(14px);
 
@@ -57,13 +57,13 @@ $breakpoint-small: 480px;
       display: block;
       width: 100%;
       height: 3px;
-      background-color: #333;
+      background-color: var(--ink);
       border-radius: 3px;
       transition: all 0.3s ease;
     }
     
     &:hover span {
-      background-color: #666;
+      background-color: var(--brass-light);
     }
     
     &.active {
@@ -124,30 +124,12 @@ $breakpoint-small: 480px;
     img {
       width: auto;
       height: 84px;
+      background: #f4efe6; // 黑色 Logo 需要亮底
+      border-radius: 50%;
       filter: drop-shadow(0 4px 10px rgba(42, 36, 31, .18));
       // Tilt.js 相關樣式 - 為眩光效果準備
       transform: translateZ(20px);
       transition: transform 0.3s ease;
-    }
-
-    // 添加眩光效果的容器
-    &::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      border-radius: 50%;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 60%);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      transform: translateZ(1px);
-    }
-
-    &:hover::after {
-      opacity: 1;
     }
   }
 
@@ -190,7 +172,7 @@ $breakpoint-small: 480px;
       background: rgba(168, 131, 74, .12);
 
       &::before { width: 32px; }
-      .english { color: var(--brass); }
+      .english { color: var(--brass-light); }
     }
 
     i {
@@ -272,6 +254,8 @@ $breakpoint-small: 480px;
     img {
       width: 44px;
       height: 44px;
+      background: #f4efe6;
+      border-radius: 50%;
     }
   }
 
@@ -316,7 +300,7 @@ $breakpoint-small: 480px;
       height: 100vh;
       flex-direction: column;
       justify-content: center;
-      background: rgba(250, 246, 239, .97);
+      background: rgba(12, 12, 24, .98);
       backdrop-filter: blur(10px);
       transform: translateX(-100%);
       transition: transform 0.3s ease;
@@ -390,7 +374,7 @@ $breakpoint-small: 480px;
 
 // 主要內容區域樣式
 .main-content {
-  min-height: calc(100vh - 200px);
+  min-height: 100vh; // 內容載入前先撐滿畫面，頁尾才不會先冒出來又被推走
   padding: 20px 0;
 }
 
@@ -401,7 +385,7 @@ $breakpoint-small: 480px;
   padding: 3rem 1.5rem 2rem;
   color: rgba(244, 239, 230, .7);
   text-align: center;
-  background: var(--wood);
+  background: #07070f;
   background-image: radial-gradient(ellipse at top, rgba(168, 131, 74, .18), transparent 70%);
 
   &::before {
@@ -414,15 +398,23 @@ $breakpoint-small: 480px;
     background: linear-gradient(90deg, transparent, var(--brass), transparent);
   }
 
-  .footer-logo {
-    width: 56px;
-    height: 56px;
+  // 圓形徽記：環繞文字慢慢轉
+  .footer-badge {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 150px;
+    height: 150px;
     margin: 0 auto 1rem;
-    border-radius: 50%;
-    background: #f4efe6;
-    padding: 4px;
-    opacity: .9;
+
+    svg { position: absolute; inset: 0; fill: none; stroke: rgba(226, 185, 111, .7); }
+    text { fill: #e9cb8f; stroke: none; font: 700 15px var(--font-display); }
+    img { width: 78px; height: 78px; padding: 4px; border-radius: 50%; background: #f4efe6; }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-badge svg { animation: badge-turn 70s linear infinite; }
+  }
+  @keyframes badge-turn { to { transform: rotate(360deg); } }
 
   .footer-name {
     margin-bottom: .25rem;

@@ -21,12 +21,16 @@ function observer() {
 export default {
   mounted(el, { value }) {
     if (!motionAllowed() || !('IntersectionObserver' in window)) return
-    if (el.getBoundingClientRect().top < window.innerHeight) return
-    el.classList.add('will-reveal')
-    if (value) el.style.setProperty('--reveal-delay', `${value * 90}ms`)
-    observer().observe(el)
+    // 放到下一次繪製前一起量，不在掛載途中強制排版
+    el._reveal = requestAnimationFrame(() => {
+      if (el.getBoundingClientRect().top < window.innerHeight) return
+      el.classList.add('will-reveal')
+      if (value) el.style.setProperty('--reveal-delay', `${value * 90}ms`)
+      observer().observe(el)
+    })
   },
   unmounted(el) {
+    cancelAnimationFrame(el._reveal)
     if (io) io.unobserve(el)
   }
 }

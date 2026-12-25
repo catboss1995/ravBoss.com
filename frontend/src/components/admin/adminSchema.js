@@ -146,7 +146,7 @@ export const sections = [
       { key: 'name', label: '名稱', type: 'text', required: true },
       { key: 'subtitle', label: '小標', type: 'text' },
       { key: 'tagline', label: '一句話介紹', type: 'text' },
-      { key: 'avatar_path', label: '頭像／Logo', type: 'image', folder: 'partners' },
+      { key: 'avatar_path', label: '頭像／Logo（可留空，留空會自動用對方網站的圖示）', type: 'image', folder: 'partners' },
       { key: 'card_bg_path', label: '名片背景圖（可留空，留空用漸層色）', type: 'image', folder: 'partners' },
       { key: 'links', label: '連結', type: 'links' },
       { key: 'ad_title', label: '宣傳區塊標題', type: 'text' },

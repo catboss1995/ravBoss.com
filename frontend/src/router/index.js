@@ -44,9 +44,11 @@ const router = createRouter({
   }
 })
 
-router.afterEach((to) => {
+router.afterEach((to, from) => {
   // 作品頁載入完會再換成作品名稱；後台自己設標題
-  if (!to.meta.admin) setPageMeta(metaFor(to.name))
+  if (!to.meta.admin) setPageMeta(metaFor(to.name), to.path)
+  // 結構化資料是建置時寫給進站那一頁的，換頁後就不適用
+  if (from.matched.length) document.querySelectorAll('script[data-page]').forEach((el) => el.remove())
 })
 
 export default router

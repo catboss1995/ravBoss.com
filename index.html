@@ -6,21 +6,35 @@
     <link rel="icon" type="image/png" href="/frontend/src/assets/LOGO-s.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RavBoss｜貓大的奇幻插畫與委託</title>
-    <meta name="description" content="貓大（烏鴉）的個人作品網站：奇幻插畫、角色設定與場景作品，也接受繪圖委託。" />
+    <meta name="description" content="貓大（烏鴉）的奇幻插畫作品站：角色設定、場景插畫與手繪作品，並接受頭像、半身、全身與場景繪圖委託。" />
     <link rel="canonical" href="https://catboss1995.github.io/ravBoss.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="RavBoss" />
     <meta property="og:locale" content="zh_TW" />
     <meta property="og:title" content="RavBoss｜貓大的奇幻插畫與委託" />
-    <meta property="og:description" content="貓大（烏鴉）的個人作品網站：奇幻插畫、角色設定與場景作品，也接受繪圖委託。" />
+    <meta property="og:description" content="貓大（烏鴉）的奇幻插畫作品站：角色設定、場景插畫與手繪作品，並接受頭像、半身、全身與場景繪圖委託。" />
     <meta property="og:url" content="https://catboss1995.github.io/ravBoss.com/" />
-    <meta property="og:image" content="https://catboss1995.github.io/ravBoss.com/og-image.jpg" />
+    <meta property="og:image" content="https://catboss1995.github.io/ravBoss.com/og-cover.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="RavBoss 貓大的奇幻插畫與委託" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#211c18" />
+    <meta name="theme-color" content="#0b0b16" />
     <!-- 字型：Cinzel（英文標題）、Noto Serif TC（中文標題）、Noto Sans TC（內文） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+    <!-- 可變字重：一個檔涵蓋所有粗細。media="print" 讓樣式表在背景下載，不擋住第一個畫面 -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500..700&family=Pirata+One&family=Noto+Serif+TC:wght@600..700&display=swap" media="print" onload="this.media='all'">
+    <script>
+        // 內文黑體只給桌機下載：手機系統內建幾乎相同的字型，省下約 2 MB
+        if (window.matchMedia('(min-width: 769px)').matches) {
+            var l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&display=swap';
+            document.head.appendChild(l);
+        }
+    </script>
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&family=Noto+Serif+TC:wght@600..700&display=swap"></noscript>
     <!-- Font Awesome CDN -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">

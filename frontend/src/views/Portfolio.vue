@@ -54,10 +54,13 @@
       </div>
 
       <div ref="masonryGrid" class="portfolio-grid masonry-grid">
+        <div class="masonry-sizer" aria-hidden="true"></div>
+        <!-- 全部作品一直留在頁面上，切分類只切顯示：圖片不必重新載入，版面不會抖 -->
         <div
-          v-for="work in filteredWorks"
+          v-for="work in works"
+          v-show="isShown(work)"
           :key="work.id"
-          class="portfolio-item card masonry-item"
+          :class="['portfolio-item card masonry-item', { 'is-off': !isShown(work) }]"
           role="button"
           tabindex="0"
           :aria-label="work.title"
@@ -69,6 +72,10 @@
               v-if="work.image && !brokenWork[work.id]"
               :src="work.image"
               :alt="work.title"
+              :width="work.size[0]"
+              :height="work.size[1]"
+              :loading="work.size[0] ? 'lazy' : 'eager'"
+              decoding="async"
               class="work-image"
               @error="handleImageError(work)"
               @load="handleImageLoad"
@@ -332,7 +339,7 @@ export default {
       if (this.selectedCategory === "全部") {
         return this.works;
       }
-      return this.works.filter((work) => work.category === this.selectedCategory);
+      return this.works.filter(this.isShown);
     },
     // Modal 導航相關
     hasPrevious() {
@@ -385,8 +392,9 @@ export default {
     initMasonry() {
       if (this.$refs.masonryGrid) {
         this.masonry = new Masonry(this.$refs.masonryGrid, {
-          itemSelector: '.masonry-item',
-          columnWidth: '.masonry-item',
+          itemSelector: '.masonry-item:not(.is-off)',
+          columnWidth: '.masonry-sizer',
+          transitionDuration: 0, // 直接到位，不讓作品滑來滑去
           percentPosition: true,
           gutter: 0, // 移除間隔
         });
@@ -398,7 +406,11 @@ export default {
         this.masonry = null;
       }
     },
+    isShown(work) {
+      return this.selectedCategory === "全部" || work.category === this.selectedCategory;
+    },
     async filterByCategory(category) {
+      if (category === this.selectedCategory) return;
       this.selectedCategory = category;
 
       // 等待 DOM 更新後重新排列瀑布流

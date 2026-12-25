@@ -1,23 +1,10 @@
 // Supabase 連線。網址與 anon key 由 Vite 環境變數提供（見 docs/supabase-setup.md）。
+// 只有後台會載入這個檔案，公開頁用 lib/publicDb.js。
 // 沒設定時 supabase 為 null，公開頁顯示「內容準備中」、後台顯示設定說明，建置照樣成功。
 import { createClient } from '@supabase/supabase-js'
+import { MEDIA_BUCKET, isSecretKey } from './config'
 
-export const MEDIA_BUCKET = 'media'
-
-// 擋下誤把 service_role／secret key 放進前端的情況：這種 key 會略過所有 RLS。
-export function isSecretKey(key) {
-  if (!key) return false
-  if (key.startsWith('sb_secret_')) return true
-  const parts = key.split('.')
-  if (parts.length !== 3) return false
-  try {
-    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
-    const json = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))
-    return JSON.parse(json).role === 'service_role'
-  } catch {
-    return false
-  }
-}
+export { MEDIA_BUCKET, isSecretKey }
 
 export function createSupabase(url, key, options = {}) {
   if (!url || !key) return { client: null, problem: 'unconfigured' }

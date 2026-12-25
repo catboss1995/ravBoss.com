@@ -59,7 +59,7 @@ export default {
 
 .error-code {
   margin-bottom: 1rem;
-  color: #3498db;
+  color: var(--brass-light);
   font-size: 8rem;
   font-weight: bold;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, .1);
@@ -67,13 +67,13 @@ export default {
 
 .error-title {
   margin-bottom: 1rem;
-  color: #2c3e50;
+  color: var(--text-color);
   font-size: 2rem;
 }
 
 .error-message {
   margin-bottom: 2rem;
-  color: #7f8c8d;
+  color: var(--text-light);
   font-size: 1.1rem;
   line-height: 1.6;
 }
@@ -90,13 +90,13 @@ export default {
 .helpful-links {
   padding: 2rem;
   text-align: left;
-  background-color: #f8f9fa;
+  background-color: var(--card-background);
   border-radius: 8px;
 }
 
 .helpful-links h3 {
   margin-bottom: 1rem;
-  color: #2c3e50;
+  color: var(--text-color);
   text-align: center;
 }
 
@@ -116,7 +116,7 @@ export default {
 .helpful-links a {
   display: block;
   padding: .5rem 1rem;
-  color: #3498db;
+  color: var(--brass-light);
   text-decoration: none;
   border-radius: 4px;
   transition: background-color .3s;
