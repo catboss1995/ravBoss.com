@@ -4,43 +4,26 @@
 
 <template>
   <div class="page-container no-top-margin">
-    <!-- 英雄橫幅區域 -->
-    <section class="hero-banner"
-      :style="{ backgroundImage: `url(${heroBannerUrl}), linear-gradient(135deg, #3a322b 0%, #211c18 100%)` }">
-      <EmberField />
-      <div class="hero-overlay">
-        <div class="hero-content">
-          <h1 class="hero-title">旅程起點 Journey Start</h1>
-          <h2 class="hero-subtitle">歡迎來到冒險者的世界</h2>
-          <p class="hero-description">這裡是你冒險旅程的起點，記錄著每一個精彩瞬間和創作故事。</p>
-          <div class="hero-buttons">
-            <router-link to="/portfolio" class="btn btn-primary">翻閱冒險日誌</router-link>
-            <router-link to="/commission" class="btn btn-success">前往鐵匠鋪</router-link>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 捲動 3D：鍛造一把劍。不支援 WebGL、省流量或減少動態時不顯示 -->
+    <!-- 首頁開場：鍛造一把劍（捲動 3D；不支援時顯示靜態版） -->
     <ForgeJourney />
 
     <!-- 修復中間三個卡片區域 -->
     <div class="features">
-      <div v-reveal="0" class="card">
+      <div v-reveal="0" class="card ornate">
         <span class="card-icon" aria-hidden="true"><i class="fas fa-store"></i></span>
         <h3 class="card-title">公會市集</h3>
         <p>探索各種珍稀物品和裝備，尋找你需要的冒險道具。</p>
         <router-link to="/store" class="btn">進入市集</router-link>
       </div>
 
-      <div v-reveal="1" class="card">
+      <div v-reveal="1" class="card ornate">
         <span class="card-icon" aria-hidden="true"><i class="fas fa-book-open"></i></span>
         <h3 class="card-title">冒險日誌</h3>
         <p>記錄著每一次冒險的精彩瞬間和創作軌跡。</p>
         <router-link to="/news" class="btn">翻閱日誌</router-link>
       </div>
 
-      <div v-reveal="2" class="card">
+      <div v-reveal="2" class="card ornate">
         <span class="card-icon" aria-hidden="true"><i class="fas fa-users"></i></span>
         <h3 class="card-title">冒險者</h3>
         <p>認識更多志同道合的冒險夥伴，一起踏上旅程。</p>
@@ -53,9 +36,10 @@
       <h2 id="featured-title" class="featured-heading">精選作品 Featured</h2>
       <ul class="featured-list">
         <li v-for="(work, i) in featured" :key="work.id" v-reveal="i % 3">
-          <router-link :to="`/work/${work.id}`" class="featured-item">
-            <img v-if="mediaUrl(work.image_path)" :src="mediaUrl(work.image_path)" :alt="work.title" loading="lazy" />
-            <span class="featured-name">{{ work.title }}</span>
+          <router-link :to="`/work/${work.id}`" v-foil class="featured-item ornate tarot">
+            <span class="tarot-no" aria-hidden="true">{{ ROMAN[i] }}</span>
+            <img v-if="mediaUrl(work.image_path)" v-halftone :src="mediaUrl(work.image_path)" :alt="work.title" loading="lazy" />
+            <span class="tarot-name">{{ work.title }}</span>
           </router-link>
         </li>
       </ul>
@@ -65,7 +49,7 @@
     <!-- 完整布告欄區域 -->
     <section v-reveal class="bulletin" aria-labelledby="bulletin-title">
       <div class="board-frame"
-        :style="{ backgroundImage: `linear-gradient(rgba(74, 56, 44, 0.7), rgba(59, 45, 35, 0.8) 70%), url(${bulletinBgUrl})` }">
+        :style="{ backgroundImage: `linear-gradient(rgba(36, 34, 84, .78), rgba(14, 13, 36, .9) 70%), url(${bulletinBgUrl})` }">
         <header class="board-header">
           <h2 id="bulletin-title" class="board-title">布告欄 Board</h2>
           <div class="board-controls">
@@ -158,22 +142,23 @@
 </template>
 
 <script>
-import fantasyRiverScene from '../assets/fantasy-river-scene.webp';
-import fantasyRiverSceneSmall from '../assets/fantasy-river-scene-sm.webp';
-import redWoodBackground from '../assets/woodBk02.webp';
+import redWoodBackground from '../assets/bulletin-wood.webp';
 import ContentState from '../components/ContentState.vue';
-import EmberField from '../components/EmberField.vue';
 import ForgeJourney from '../components/ForgeJourney.vue';
 import reveal from '../motion/reveal';
+import foil from '../motion/foil';
+import halftone from '../motion/halftone';
+import { ROMAN } from '../services/roman';
 import { listAnnouncements, listFeaturedWorks, mediaUrl, formatDate } from '../services/content';
 import { boardFilters, matchesBoardFilter, formatTimeAgo, rotationFor } from '../services/board';
 
 export default {
   name: "Home",
-  components: { ContentState, EmberField, ForgeJourney },
-  directives: { reveal },
+  components: { ContentState, ForgeJourney },
+  directives: { reveal, foil, halftone },
   data() {
     return {
+      ROMAN,
       flyers: [],
       flyerStatus: "loading",
       featured: [],
@@ -187,10 +172,6 @@ export default {
     };
   },
   computed: {
-    heroBannerUrl() {
-      // 手機載小張的，省流量
-      return window.innerWidth <= 768 ? fantasyRiverSceneSmall : fantasyRiverScene;
-    },
     bulletinBgUrl() {
       return redWoodBackground;
     },
@@ -258,7 +239,7 @@ export default {
 </script>
 <style scoped>
 .board-empty {
-  background: rgba(255, 250, 240, 0.9);
+  background: rgba(18, 12, 8, .6);
   border-radius: 8px;
   margin: 1rem 0;
 }
@@ -291,48 +272,19 @@ export default {
 .featured-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.75rem;
+  gap: 2.6rem 1.75rem;
   padding: 0;
-  margin: 0 0 2rem;
+  margin: 2.6rem 0 2rem;
   list-style: none;
-}
-.featured-item {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--card-background);
-  border: 1px solid var(--line);
-  box-shadow: var(--box-shadow);
-  color: inherit;
-  text-decoration: none;
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
-}
-.featured-item:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 18px 40px rgba(42, 36, 31, .18);
 }
 .featured-item img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  transition: transform .6s ease;
-}
-.featured-item:hover img {
-  transform: scale(1.05);
-}
-.featured-name {
-  display: block;
-  padding: 1rem;
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-weight: 600;
-  letter-spacing: .1em;
-  border-top: 1px solid var(--line);
+  aspect-ratio: 1;
+  object-fit: contain; /* 橫幅、直幅作品都完整顯示，不裁掉角色 */
 }
 .featured-works > .btn {
-  padding: .7rem 2rem;
+  margin-top: .5rem;
 }
 @media (max-width: 768px) {
   .featured-works {
@@ -341,14 +293,6 @@ export default {
   .featured-list {
     grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .featured-item,
-  .featured-item:hover,
-  .featured-item img {
-    transition: none;
-    transform: none;
   }
 }
 </style>

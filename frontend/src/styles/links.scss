@@ -1,413 +1,83 @@
-// Links.vue (冒險者) 頁面樣式
-.page-container {
-  padding: 2rem 1rem;
-  min-height: 800px;
-}
-
-.page-title {
-  text-align: center;
-  margin-bottom: 2rem;
-  font-family: 'Cinzel', serif;
-  font-size: 2rem;
-  color: var(--ink);
-}
-
-// 名片卡片區塊樣式
-.business-cards-section {
-  margin-top: 2rem;
-  
-  h2.section-title {
-    margin-bottom: 1.5rem;
-    color: var(--ink);
-    font-size: 1.5rem;
-    font-weight: 600;
-    text-align: center;
-    
-    &::after {
-      content: '';
-      display: block;
-      width: 60px;
-      height: 3px;
-      background: linear-gradient(45deg, #667eea, #764ba2);
-      margin: 0.5rem auto;
-      border-radius: 2px;
-    }
-  }
-}
-
-.business-cards-grid {
+// 商會夥伴：每位夥伴一張塔羅牌
+.hall {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); // 固定3列佈局
-  gap: 1.5rem; // 減少間距
-  margin-top: 1.5rem;
-  max-width: 1150px; // 稍微減少最大寬度
-  margin-left: auto;
-  margin-right: auto;
-  position: relative; // 確保網格容器可以正確處理絕對定位的子元素
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3.5rem 2.6rem;
+  max-width: 1120px;
+  margin: 1.5rem auto 0;
 }
 
-// 名片容器 - 新增一個包裝元素來處理高度變化
-.card-container {
-  position: relative;
-  
-  &:hover {
-    z-index: 10; // 確保懸停的卡片在最上層
-  }
-  
-  // 當卡片處於活動狀態時顯示廣告區塊
-  &.active .ad-section {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-  }
+.ally.plain {
+  justify-content: center;
+  .card-avatar :deep(img),
+  .card-avatar :deep(span) { width: 176px; height: 176px; }
+  .card-avatar { width: 192px; height: 192px; }
 }
 
-// 名片樣式
-.business-card {
-  position: relative;
-  background-color: #fff;
-  border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  overflow: visible;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-    
-    .ad-section {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-  }
-}
+.ally { display: flex; flex: 1; flex-direction: column; align-items: center; padding: .6rem 0 1.2rem; }
 
-.card-content {
-  display: flex;
-  flex-direction: row;
+.crest {
+  display: grid;
+  place-items: center;
   width: 100%;
-  background-color: #fff;
-  border-radius: 16px;
-  overflow: hidden;
+  padding: .6rem 0 1rem;
+  background: center / cover no-repeat;
 }
 
-.card-image {
-  flex: 0.8; // 減少左側區域的比例
-  background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 15px; // 減少內邊距
-  min-width: 110px; // 進一步減少最小寬度
-}
-
-// 修復頭像變形問題
 .card-avatar {
-  width: 90px; // 修改為與高度相同的值
-  height: 80px; // 80px才會是圓形
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  padding: 8px;
+  background: conic-gradient(from 40deg, #f3d592, #8d5f24, #e2b96e, #6b4518, #d9ad62, #8d5f24, #f3d592);
   border-radius: 50%;
-  border: 3px solid #fff; // 減少邊框寬度
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  overflow: hidden;
-  background-color: white;
-  
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-  }
+  box-shadow: 0 6px 12px rgba(0, 0, 0, .45);
+
+  :deep(img),
+  :deep(span) { width: 116px; height: 116px; border-radius: 50%; box-shadow: 0 0 0 2px #38220c; }
+  :deep(img) { object-fit: cover; background: #fff; }
+  // 網站圖示通常很小，留白襯底，不放大到糊掉
+  :deep(.site-icon) { padding: 24px; object-fit: contain; }
+  span { display: grid; place-items: center; color: #ffe9c0; font: 700 3rem var(--font-serif); background: #26245a; }
 }
 
-.card-info {
-  flex: 2.2; // 增加右側區域的比例
-  padding: 15px 12px; // 進一步減少內邊距
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
+.subtitle { color: #e9d3a6; font-size: .98rem; }
+.tagline { margin-top: .3rem; font-size: .95rem; line-height: 1.65; }
 
-.card-name {
-  font-size: 17px; // 進一步減小字體大小
-  font-weight: 700;
-  color: #333;
-  margin: 0 0 4px 0; // 減少下邊距
-}
-  
-.card-location {
-  font-size: 12px; // 減小字體
-  color: #555;
-  margin: 0 0 4px 0; // 減少下邊距
-}
-  
-.card-title {
-  font-size: 12px; // 減小字體
-  color: #555;
-  margin: 0 0 8px 0; // 減少下邊距
-}
-
-.card-social {
-  display: flex;
-  gap: 6px; // 進一步減少按鈕間距
-  margin-top: 8px; // 減少上邊距
-}
+.card-social { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.1rem; }
 
 .social-button {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  transition: all 0.3s ease;
-  cursor: pointer;
-  border: none;
-  
-  &:nth-child(1) {
-    background-color: #6e6e6e; // GitHub
-  }
-  
-  &:nth-child(2) {
-    background-color: #333; // Behance
-  }
-  
-  &:nth-child(3) {
-    background-color: #0a0a0a; // Website
-  }
-  
-  &:hover {
-    opacity: 0.8;
-  }
-  
-  svg {
-    width: 18px;
-    height: 18px;
-  }
-  
-  // 文字按鈕樣式
-  &.text-button {
-    width: auto;
-    min-width: 40px; // 進一步減少最小寬度
-    height: 28px; // 減少高度
-    border-radius: 14px;
-    padding: 0 8px; // 減少內邊距
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0;
-    white-space: nowrap; // 確保文字在單行顯示
-    overflow: hidden; // 防止文字溢出
-    text-overflow: ellipsis; // 文字溢出時顯示省略號
-    
-    &:nth-child(1) {
-      background-color: #9b9b9b; // 第一個按鈕顏色
-    }
-    
-    &:nth-child(2) {
-      background-color: #636363; // 第二個按鈕顏色
-    }
-    
-    &:nth-child(3) {
-      background-color: #333; // 第三個按鈕顏色
-    }
-  }
+  padding: .4rem .9rem;
+  color: #2f1c08;
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+  background: linear-gradient(#efcf8c, #b98841);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(60, 32, 8, .5), 0 2px 4px rgba(0, 0, 0, .4);
+  &:hover { background: linear-gradient(#ffe5ab, #d09c50); }
 }
 
-// 廣告區塊樣式 - 完全重寫，使用固定大小並脫離文檔流
-.ad-section {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  width: 100%;
-  background-color: white;
-  border-radius: 16px;
-  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
-  padding: 8px;
-  margin-top: 5px;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-10px);
-  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
-  z-index: 100; // 確保廣告在所有內容之上
-  pointer-events: none;
-}
+// 宣傳：釘在旗面下方的紙，直接看得到，不用滑過去
+.ad-section { width: 100%; margin-top: auto; padding-top: 1.4rem; }
 
-// 廣告區塊內容樣式
 .ad-block {
-  width: 100%;
-  height: 45px; // 減少高度
-  background-color: #f8f9fa;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px; // 減小字體
-  color: #333;
-  transition: transform 0.3s ease, background-color 0.3s;
-  cursor: pointer;
-  margin: 4px 0; // 減少邊距
-  
-  &:hover {
-    background-color: #e0e0e0;
-    transform: translateY(-2px);
-  }
-  
-  &:first-child {
-    margin-top: 0; // 移除頂部邊距
-  }
-  
-  &:last-child {
-    margin-bottom: 0; // 移除底部邊距
-  }
+  display: block;
+  padding: 4px;
+  color: #3b2414;
+  font-weight: 700;
+  text-decoration: none;
+  background: linear-gradient(#f3d592, #c28f45);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, .45);
 }
+a.ad-block { transition: transform .25s ease; &:hover { transform: translateY(-3px) rotate(-.6deg); } }
 
-// 圖片廣告樣式
-.ad-image-block {
-  padding: 0;
-  height: auto; // 讓高度自適應內容
-  overflow: hidden;
-  background-color: transparent;
-  position: relative; // 為文字覆蓋層提供定位基準
-  
-  &:hover {
-    background-color: transparent;
-    
-    .ad-image {
-      transform: scale(1.05);
-    }
-  }
-}
+.ad-image { display: block; width: 100%; height: auto; }
+.ad-text-overlay { padding: .45rem .3rem .2rem; font-size: .95rem; }
 
-.ad-image {
-  width: 100%;
-  height: auto; // 讓高度自適應寬度
-  object-fit: cover;
-  object-position: center;
-  transition: transform 0.3s ease;
-  border-radius: 8px;
-  display: block; // 確保圖片作為塊級元素
-}
+@media (max-width: 1000px) { .hall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-// 廣告文字覆蓋層樣式 - 毛玻璃效果 (黑底白字)
-.ad-text-overlay {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: rgba(0, 0, 0, 0.4); // 黑色半透明背景
-  backdrop-filter: blur(12px) saturate(1.2); // 增強毛玻璃效果和飽和度
-  -webkit-backdrop-filter: blur(12px) saturate(1.2); // Safari 支援
-  border-top: 1px solid rgba(255, 255, 255, 0.2); // 白色頂部邊框
-  border-radius: 0 0 8px 8px; // 底部圓角
-  padding: 1rem 1rem; // 增加內邊距
-  opacity: 0; // 初始隱藏
-  transition: all 0.3s ease; // 添加所有屬性的過渡效果
-  transform: translateY(10px); // 初始向下偏移
-  
-  .ad-title {
-    color: #ffffff; // 白色文字
-    font-size: 1rem; // 稍微增大字體
-    font-weight: 700; // 更粗的字體
-    text-align: center;
-    margin: 0;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8), 0 1px 2px rgba(0, 0, 0, 0.5); // 黑色陰影增強對比度
-    line-height: 1.2;
-    letter-spacing: 0.5px; // 增加字母間距
-  }
-}
-
-// hover 狀態下的覆蓋層效果
-.ad-image-block:hover .ad-text-overlay {
-  opacity: 1;
-  transform: translateY(0); // 滑入效果
-}
-
-// 響應式名片設計
-@media (max-width: 1024px) {
-  .business-cards-grid {
-    grid-template-columns: repeat(2, 1fr); // 平板上顯示2列
-    gap: 1.8rem; // 在平板上稍微增加間距
-  }
-}
-
-@media (max-width: 768px) {
-  .business-cards-grid {
-    grid-template-columns: 1fr; // 手機上顯示1列
-    gap: 3rem; // 減少卡片之間的間距
-  }
-  
-  .business-card {
-    max-width: 420px; // 減少卡片最大寬度
-    margin: 0 auto;
-  }
-  
-  // 在手機版上恢復原來的大小和間距
-  .card-image {
-    min-width: 130px;
-  }
-  
-  .card-avatar {
-    width: 90px; // 保持圓形頭像
-    height: 80px; // 80px才會是圓形
-  }
-  
-  .card-info {
-    padding: 18px;
-  }
-  
-  .card-name {
-    font-size: 18px;
-  }
-  
-  .card-location, .card-title {
-    font-size: 13px;
-  }
-  
-  .social-button.text-button {
-    min-width: 45px;
-    height: 30px;
-    padding: 0 10px;
-    font-size: 12px;
-  }
-  
-  // 在移動端讓廣告文字覆蓋層總是顯示
-  .ad-text-overlay {
-    opacity: 1;
-    transform: translateY(0);
-    background: rgba(0, 0, 0, 0.5); // 在手機上使用黑色背景，增加透明度
-  }
-}
-
-@media (max-width: 600px) {
-  .card-content {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-  
-  .card-image {
-    width: 100%;
-    padding: 25px 0; // 減少上下內邊距
-  }
-  
-  .card-info {
-    padding: 18px;
-  }
-  
-  .card-social {
-    justify-content: center;
-  }
-  
-  .business-cards-grid {
-    gap: 4rem; // 減少在手機版的間距
-  }
-  
-  .ad-section {
-    max-width: 90%;
-    left: 5%;
-    right: 5%;
-  }
+@media (max-width: 640px) {
+  .hall { grid-template-columns: minmax(0, 1fr); max-width: 340px; }
 }

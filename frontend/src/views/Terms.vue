@@ -3,242 +3,92 @@
 </style>
 
 <template>
-  <div class="page-container">
-    <!-- 導航按鈕 -->
-    <button class="nav-toggle" @click="toggleNav">
-      <i class="fas fa-scroll"></i>
-    </button>
+  <div class="scene terms">
+    <!-- 目錄：桌機是掛在旁邊的木牌，手機變成可左右滑的一排 -->
+    <nav class="toc" aria-label="契約目錄">
+      <a
+        v-for="s in sections"
+        :key="s.id"
+        :href="`#${s.id}`"
+        :class="['toc-item', { active: current === s.id }]"
+        :aria-current="current === s.id ? 'true' : undefined"
+        @click.prevent="goTo(s.id)"
+      >
+        <i :class="['fas', s.icon]" aria-hidden="true"></i>{{ s.label }}
+      </a>
+    </nav>
 
-    <!-- 遮罩層 -->
-    <div class="overlay" :class="{ show: navOpen }" @click="closeNav"></div>
+    <article class="scroll">
+      <span class="roll" aria-hidden="true"></span>
+      <div class="scroll-body">
+        <div class="sheet">
+          <span class="vine" aria-hidden="true"></span>
+          <span class="vine right" aria-hidden="true"></span>
+          <header class="scroll-head">
+            <img src="../assets/logo-ink.webp" alt="RavBoss" width="520" height="520" />
+            <h1>契約卷軸</h1>
+            <p>Terms &amp; Conditions</p>
+          </header>
 
-    <!-- 浮動導航 -->
-    <div class="floating-nav" :class="{ open: navOpen }">
-      <div class="nav-card">
-        <button class="nav-close" @click="closeNav">
-          <i class="fas fa-times"></i>
-        </button>
-        
-        <div class="nav-title">
-          <i class="fas fa-scroll"></i>
-          契約卷軸
-        </div>
-        
-        <button 
-          class="nav-item" 
-          :class="{ active: currentSection === 'title' }"
-          @click="scrollToSection('title')"
-        >
-          <i class="fas fa-crown"></i>
-          契約標題
-        </button>
-        
-        <button 
-          class="nav-item" 
-          :class="{ active: currentSection === 'workflow' }"
-          @click="scrollToSection('workflow')"
-        >
-          <i class="fas fa-tasks"></i>
-          委託流程
-        </button>
-        
-        <button 
-          class="nav-item" 
-          :class="{ active: currentSection === 'scope' }"
-          @click="scrollToSection('scope')"
-        >
-          <i class="fas fa-hammer"></i>
-          鍛造範圍
-        </button>
-        
-        <button 
-          class="nav-item" 
-          :class="{ active: currentSection === 'process' }"
-          @click="scrollToSection('process')"
-        >
-          <i class="fas fa-list-ol"></i>
-          鍛造流程
-        </button>
-        
-        <button 
-          class="nav-item" 
-          :class="{ active: currentSection === 'payment' }"
-          @click="scrollToSection('payment')"
-        >
-          <i class="fas fa-coins"></i>
-          付款條件
-        </button>
-        
-        <button 
-          class="nav-item" 
-          :class="{ active: currentSection === 'modification' }"
-          @click="scrollToSection('modification')"
-        >
-          <i class="fas fa-edit"></i>
-          修改政策
-        </button>
-        
-        <button 
-          class="nav-item" 
-          :class="{ active: currentSection === 'copyright' }"
-          @click="scrollToSection('copyright')"
-        >
-          <i class="fas fa-copyright"></i>
-          著作權
-        </button>
-        
-        <button 
-          class="nav-item" 
-          :class="{ active: currentSection === 'delivery' }"
-          @click="scrollToSection('delivery')"
-        >
-          <i class="fas fa-shipping-fast"></i>
-          交付驗收
-        </button>
-        
-        <button 
-          class="nav-item" 
-          :class="{ active: currentSection === 'contact' }"
-          @click="scrollToSection('contact')"
-        >
-          <i class="fas fa-envelope"></i>
-          聯絡資訊
-        </button>
-      </div>
-    </div>
+          <section id="workflow" class="route">
+            <h2><Initial text="委託流程" red /> <span>Commission Process</span></h2>
+            <ol>
+              <li>
+                <i class="fas fa-envelope" aria-hidden="true"></i>
+                <strong>填寫委託表單</strong>
+                <span><router-link to="/commission" class="link">前往委託鐵匠鋪填表</router-link></span>
+              </li>
+              <li>
+                <i class="fas fa-reply" aria-hidden="true"></i>
+                <strong>收取回信</strong>
+                <span>確認報價與截稿日<br> 等細節項目</span>
+              </li>
+              <li>
+                <i class="fas fa-file-alt" aria-hidden="true"></i>
+                <strong>確認草稿</strong>
+                <span><span class="highlight">修改次數</span><br> 接受3次小改<br> 1次大改</span>
+              </li>
+              <li>
+                <i class="fas fa-money-bill" aria-hidden="true"></i>
+                <strong>繳交訂金</strong>
+                <span><span class="highlight">3千元以下收全款<br>以上收65%訂金</span><br> <span class="link">收款方法?</span></span>
+              </li>
+              <li>
+                <i class="fas fa-palette" aria-hidden="true"></i>
+                <strong>製作</strong>
+                <span>需要中途確認節點<br> 與討論歡迎提出</span>
+              </li>
+              <li>
+                <i class="fas fa-check-circle" aria-hidden="true"></i>
+                <strong>確認完稿</strong>
+                <span>此流程僅接受小改<br> <span class="highlight">不接受大改</span></span>
+              </li>
+              <li>
+                <i class="fas fa-credit-card" aria-hidden="true"></i>
+                <strong>繳交尾款</strong>
+                <span><span class="highlight">付齊剩下金額</span></span>
+              </li>
+              <li>
+                <i class="fas fa-download" aria-hidden="true"></i>
+                <strong>收取成品</strong>
+                <span><span class="highlight">結案後不接受修改</span></span>
+              </li>
+            </ol>
+            <aside class="margin-note">
+              <strong>特殊案件說明</strong>
+              如果案件較為特殊可討論客製化程度，其他領域，歡迎查看<router-link to="/links">合作夥伴</router-link>
+            </aside>
+          </section>
 
-    <!-- 主要內容 -->
-    <div class="scroll-container">
-      <div class="scroll-wrapper" ref="scrollWrapper">
-        <div class="scroll-content">
-          <div class="bottom-rod"></div>
-          
-          <div class="terms-content">
-            <!-- 標題區域 -->
-            <div class="scroll-title" ref="title">
-              <h1>契約卷軸</h1>
-              <div class="subtitle">Terms & Conditions</div>
-            </div>
-            
-            <!-- 委託流程區域 -->
-            <section class="workflow-section" ref="workflow">
-              <h2>委託流程 Commission Process</h2>
-              <div class="workflow-container">
-                <!-- 第一排 -->
-                <div class="workflow-row">
-                  <div class="step">
-                    <div class="step-circle">
-                      <i class="fas fa-envelope"></i>
-                    </div>
-                    <div class="step-title">填寫委託表單</div>
-                    <div class="step-details">
-                      <router-link to="/commission" class="link">前往委託鐵匠鋪填表</router-link>
-                    </div>
-                  </div>
-                  
-                  <div class="step">
-                    <div class="step-circle">
-                      <i class="fas fa-reply"></i>
-                    </div>
-                    <div class="step-title">收取回信</div>
-                    <div class="step-details">
-                      確認報價與截稿日<br>
-                      等細節項目
-                    </div>
-                  </div>
-                  
-                  <div class="step">
-                    <div class="step-circle">
-                      <i class="fas fa-file-alt"></i>
-                    </div>
-                    <div class="step-title">確認草稿</div>
-                    <div class="step-details">
-                      <span class="highlight">修改次數</span><br>
-                      接受3次小改<br>
-                      1次大改
-                    </div>
-                  </div>
-                  
-                  <div class="step">
-                    <div class="step-circle">
-                      <i class="fas fa-money-bill"></i>
-                    </div>
-                    <div class="step-title">繳交訂金</div>
-                    <div class="step-details">
-                      <span class="highlight">3千元以下收全款<br>以上收65%訂金</span><br>
-                      <span class="link">收款方法?</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <!-- 第二排 -->
-                <div class="workflow-row">
-                  <div class="step">
-                    <div class="step-circle">
-                      <i class="fas fa-palette"></i>
-                    </div>
-                    <div class="step-title">製　作</div>
-                    <div class="step-details">
-                      需要中途確認節點<br>
-                      與討論歡迎提出
-                    </div>
-                  </div>
-                  
-                  <div class="step">
-                    <div class="step-circle">
-                      <i class="fas fa-check-circle"></i>
-                    </div>
-                    <div class="step-title">確認完稿</div>
-                    <div class="step-details">
-                      此流程僅接受小改<br>
-                      <span class="highlight">不接受大改</span>
-                    </div>
-                  </div>
-                  
-                  <div class="step">
-                    <div class="step-circle">
-                      <i class="fas fa-credit-card"></i>
-                    </div>
-                    <div class="step-title">繳交尾款</div>
-                    <div class="step-details">
-                      <span class="highlight">付齊剩下金額</span>
-                    </div>
-                  </div>
-                  
-                  <div class="step">
-                    <div class="step-circle">
-                      <i class="fas fa-download"></i>
-                    </div>
-                    <div class="step-title">收取成品</div>
-                    <div class="step-details">
-                      <span class="highlight">結案後不接受修改</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="note-section">
-                <h3>
-                  <i class="fas fa-info-circle"></i> 
-                  特殊案件說明
-                </h3>
-                <p>
-                  如果案件較為特殊可討論客製化程度，其他領域，歡迎查看合作夥伴
-                </p>
-              </div>
-            </section>
-            
-            <!-- 各個章節 -->
-            <section class="terms-section" ref="scope">
-              <h2>1. 鍛造範圍</h2>
+            <section id="scope" class="clause">
+              <h2><Initial :text="'鍛造範圍'" :red="false" /></h2>
               <p>
                 本鐵匠鋪提供包括但不限於奇幻插畫、角色設定、世界觀設計、
                 概念藝術等創作服務。具體鍛造內容以雙方確認的鍛造契約為準。
               </p>
             </section>
-            
-            <section class="terms-section" ref="process">
-              <h2>2. 繪圖委託鍛造流程</h2>
+            <section id="process" class="clause">
+              <h2><Initial :text="'繪圖委託鍛造流程'" :red="true" /></h2>
               <ul>
                 <li>冒險者提交鍛造需求和設計要求</li>
                 <li>鐵匠評估材料成本並提供報價</li>
@@ -247,132 +97,121 @@
                 <li>完成道具並交付，冒險者支付尾款</li>
               </ul>
             </section>
-            
-            <section class="terms-section" ref="payment">
-              <h2>3. 付款條件</h2>
+            <section id="payment" class="clause">
+              <h2><Initial :text="'付款條件'" :red="false" /></h2>
               <p>
                 委託確認後需支付65%訂金，剩餘款項於作品完成交付時支付。
                 我們接受銀行轉帳、PayPal等付款方式。逾期付款可能影響交付時程。
               </p>
             </section>
-            
-            <section class="terms-section" ref="modification">
-              <h2>4. 修改政策</h2>
+            <section id="modification" class="clause">
+              <h2><Initial :text="'修改政策'" :red="true" /></h2>
               <p>
                 每個委託項目包含最多3次免費修改機會。
                 超出免費修改次數的調整將收取額外費用。
                 重大修改（如風格變更、重新繪製等）將重新評估報價。
               </p>
             </section>
-            
-            <section class="terms-section" ref="copyright">
-              <h2>5. 著作權與使用權</h2>
+            <section id="copyright" class="clause">
+              <h2><Initial :text="'著作權與使用權'" :red="false" /></h2>
               <p>
                 完成的作品著作權歸客戶所有，客戶享有商業使用權。
                 創作者保留作品的署名權和展示權，可將作品用於作品集展示。
               </p>
             </section>
-            
-            <section class="terms-section" ref="delivery">
-              <h2>6. 交付與驗收</h2>
+            <section id="delivery" class="clause">
+              <h2><Initial :text="'交付與驗收'" :red="true" /></h2>
               <p>
                 作品將以數位檔案形式交付，包含高解析度原檔和適用於不同用途的格式。
                 客戶應在收到作品後7天內完成驗收，逾期視為驗收通過。
               </p>
             </section>
-            
-            <section class="terms-section">
-              <h2>7. 取消政策</h2>
+            <section id="cancel" class="clause">
+              <h2><Initial :text="'取消政策'" :red="false" /></h2>
               <p>
                 委託開始後如需取消，已支付的訂金將根據完成進度決定退還金額。
                 已完成超過50%的工作將不予退還訂金。
               </p>
             </section>
-            
-            <section class="terms-section">
-              <h2>8. 免責聲明</h2>
+            <section id="disclaimer" class="clause">
+              <h2><Initial :text="'免責聲明'" :red="true" /></h2>
               <p>
                 我們不對因作品使用而產生的任何直接或間接損失承擔責任。
                 客戶應確保委託內容不侵犯他人權益，相關法律責任由客戶承擔。
               </p>
             </section>
-            
-            <section class="terms-section" ref="contact">
-              <h2>9. 聯絡資訊</h2>
+            <section id="contact" class="clause">
+              <h2><Initial :text="'聯絡資訊'" :red="false" /></h2>
               <p>
                 如對本條款有任何疑問，請透過<router-link to="/commission">委託頁</router-link>的表單，
                 或 <router-link to="/about">關於頁</router-link>列出的社群帳號私訊聯絡。
               </p>
             </section>
-            
-            <div class="terms-footer">
+
+          <footer class="scroll-foot">
+            <div>
               <p><strong>本條款最後更新日期：2025年9月25日</strong></p>
-              <p>RavBoss.com 保留隨時修改本條款的權利，修改後的條款將在網站上公佈。</p>
+              <p>RavBoss 保留隨時修改本條款的權利，修改後的條款將在網站上公佈。</p>
             </div>
-          </div>
+          </footer>
         </div>
       </div>
-    </div>
+      <div class="roll-foot">
+        <span class="roll" aria-hidden="true"></span>
+        <svg class="ribbons" viewBox="0 0 120 150" aria-hidden="true">
+          <path fill="#1f3570" d="M58 0 92 0 116 128 98 118 86 138z" /><path fill="#2f4f9a" d="M64 0 80 0 101 119 98 118 88 134z" />
+          <path fill="#6d180f" d="M62 0 28 0 4 128 22 118 34 138z" /><path fill="#a5301f" d="M56 0 40 0 19 119 22 118 32 134z" />
+          <path fill="none" stroke="#e2b96f" stroke-width="1.6" d="M88 2l23 120M66 6l20 124M32 2 9 122M54 6 34 130" />
+        </svg>
+        <WaxSeal class="hang-seal" />
+      </div>
+    </article>
   </div>
 </template>
 
 <script>
+import Initial from '../components/Initial.vue'
+import WaxSeal from '../components/WaxSeal.vue'
+
+const sections = [
+  { id: 'workflow', icon: 'fa-tasks', label: '委託流程' },
+  { id: 'scope', icon: 'fa-hammer', label: '鍛造範圍' },
+  { id: 'process', icon: 'fa-list-ol', label: '鍛造流程' },
+  { id: 'payment', icon: 'fa-coins', label: '付款條件' },
+  { id: 'modification', icon: 'fa-edit', label: '修改政策' },
+  { id: 'copyright', icon: 'fa-copyright', label: '著作權' },
+  { id: 'delivery', icon: 'fa-shipping-fast', label: '交付驗收' },
+  { id: 'cancel', icon: 'fa-ban', label: '取消政策' },
+  { id: 'disclaimer', icon: 'fa-shield-alt', label: '免責聲明' },
+  { id: 'contact', icon: 'fa-envelope', label: '聯絡資訊' }
+]
+
 export default {
   name: 'Terms',
+  components: { Initial, WaxSeal },
   data() {
-    return {
-      navOpen: false,
-      currentSection: 'title'
-    }
+    return { sections, current: 'workflow' }
   },
   mounted() {
-    this.setupScrollListener()
+    window.addEventListener('scroll', this.onScroll, { passive: true })
+    this.onScroll()
   },
   beforeUnmount() {
-    window.removeEventListener('scroll', this.handleScroll)
+    window.removeEventListener('scroll', this.onScroll)
   },
   methods: {
-    toggleNav() {
-      this.navOpen = !this.navOpen
+    goTo(id) {
+      // 距離由 terms.scss 的 scroll-margin-top 控制，不會被導覽列蓋住
+      const el = document.getElementById(id)
+      if (el) el.scrollIntoView({ behavior: 'smooth' })
     },
-    closeNav() {
-      this.navOpen = false
-    },
-    scrollToSection(section) {
-      this.currentSection = section
-      
-      const element = this.$refs[section]
-      if (element) {
-        const elementTop = element.offsetTop
-        const offset = 100 // 偏移量，確保不被導航遮住
-        
-        window.scrollTo({
-          top: elementTop - offset,
-          behavior: 'smooth'
-        })
+    onScroll() {
+      let now = sections[0].id
+      for (const s of sections) {
+        const el = document.getElementById(s.id)
+        if (el && el.getBoundingClientRect().top < 220) now = s.id
       }
-      
-      this.closeNav()
-    },
-    setupScrollListener() {
-      window.addEventListener('scroll', this.handleScroll)
-    },
-    handleScroll() {
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop
-      const sections = ['title', 'workflow', 'scope', 'process', 'payment', 'modification', 'copyright', 'delivery', 'contact']
-      
-      // 找到當前視窗中的章節
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i]
-        const element = this.$refs[section]
-        if (element) {
-          const elementTop = element.offsetTop - 150
-          if (scrollTop >= elementTop) {
-            this.currentSection = section
-            break
-          }
-        }
-      }
+      this.current = now
     }
   }
 }

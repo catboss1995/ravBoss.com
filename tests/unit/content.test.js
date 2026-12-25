@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-// 假的 supabase client：記錄查詢條件並回傳指定結果
+// 假的資料庫連線：記錄查詢條件並回傳指定結果
 const state = { result: { data: [], error: null }, calls: [] }
 function builder() {
   const q = {
@@ -13,11 +13,10 @@ function builder() {
   }
   return q
 }
-vi.mock('../../frontend/src/lib/supabase', () => ({
-  MEDIA_BUCKET: 'media',
-  supabase: {
+vi.mock('../../frontend/src/lib/publicDb', () => ({
+  publicDb: {
     from: (t) => (state.calls.push(['from', t]), builder()),
-    storage: { from: (b) => ({ getPublicUrl: (p) => ({ data: { publicUrl: `https://cdn.test/${b}/${p}` } }) }) }
+    publicUrl: (p) => `https://cdn.test/media/${p}`
   }
 }))
 

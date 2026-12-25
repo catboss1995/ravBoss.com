@@ -1,164 +1,156 @@
-// Store.vue (公會市集) 頁面樣式
-
-// 基礎頁面樣式
-.page-container {
-  max-width: 1200px;
-  padding: 2rem;
+// 商鋪：有條紋棚頂的市集攤位，商品擺在木架上
+.stall {
+  position: relative;
+  max-width: 1080px;
   margin: 0 auto;
+  filter: drop-shadow(0 26px 34px rgba(0, 0, 0, .55));
 }
 
-.page-title {
-  margin-bottom: 2rem;
-  color: var(--ink);
-  font-family: 'Cinzel', serif;
-  font-size: 2rem;
-  font-weight: bold;
-  text-align: center;
+// 棚頂：布條紋加波浪下緣
+.awning {
+  position: relative;
+  z-index: 3;
+  height: 116px;
+  margin: 0 -22px;
+  background:
+    linear-gradient(rgba(255, 220, 170, .16), transparent 35%, rgba(0, 0, 0, .12) 70%, rgba(0, 0, 0, .5) 76%, transparent 80%, rgba(0, 0, 0, .3)),
+    repeating-linear-gradient(90deg, #2b2a63 0 56px, #d9bf88 56px 112px);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 88px no-repeat, radial-gradient(circle at 50% 0, #000 27.5px, transparent 28.5px) 0 87px / 56px 29px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% 88px no-repeat, radial-gradient(circle at 50% 0, #000 27.5px, transparent 28.5px) 0 87px / 56px 29px repeat-x;
 }
 
-// 載入中樣式
-.loading {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 4rem 2rem;
-
-  .spinner {
-    width: 50px;
-    height: 50px;
-    margin-bottom: 1rem;
-    border: 4px solid #f3f3f3;
-    border-top: 4px solid var(--brass);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-  }
-
-  p {
-    color: var(--text-light);
-    font-size: 1.1rem;
-  }
+.stall-back {
+  display: flow-root;
+  position: relative;
+  min-height: 420px;
+  margin-top: -29px;
+  padding: 29px 34px 0;
+  border: solid #17162e;
+  border-width: 0 16px;
 }
 
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-// 基礎網格系統
-.grid {
-  display: grid;
-
-  gap: 1.2rem;
-}
-
-.grid-3 {
-  max-width: 1200px;
-
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-}
-
-// 基礎卡片樣式
-.card {
-  padding: 1.2rem;
-  background: white;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .1);
-  border-radius: 8px;
-
-  .card-title {
-    margin-bottom: .5rem;
-    color: var(--ink);
-    font-size: 1.2rem;
-    font-weight: bold;
-  }
-}
-
-// 基礎按鈕樣式
-.btn {
-  padding: .8rem 1.5rem;
-  color: var(--ink);
-  font-size: .7rem;
-  font-weight: 500;
-  background: #ece4d6;
-  border: none;
-  border-radius: 6px;
-  transition: all .3s;
-  cursor: pointer;
-
-  &:hover {
-    background: #d5dbdb;
-    transform: translateY(-2px);
-  }
-
-  &.btn-primary {
-    color: white;
-    background: #474747;
-
-    &:hover {
-      background: #474747;
-    }
-  }
+.counter-top {
+  position: relative;
+  height: 46px;
+  margin: 0 -22px;
+  background: linear-gradient(rgba(255, 210, 150, .3), transparent 14%, rgba(0, 0, 0, .15) 55%, rgba(0, 0, 0, .65)), url('../assets/tex-planks.webp') 0 -20px / 900px;
+  border-radius: 4px;
 }
 
 .store-categories {
   display: flex;
   flex-wrap: wrap;
-  margin-bottom: 1.5rem;
-
-  gap: 1rem;
-}
-
-.products-grid {
-  margin-top: 1rem;
-}
-
-.product-item {
-  max-width: 350px; /* 限制每個商品卡片的最大寬度 */
-  transition: transform .3s, box-shadow .3s;
-
-  &:hover {
-    box-shadow: 0 4px 15px rgba(0,0,0,.15);
-    transform: translateY(-5px);
-  }
-}
-
-.placeholder-image {
-  display: flex;
   justify-content: center;
-  align-items: center;
-  height: 200px;
-  margin-bottom: 1rem;
-  color: var(--text-light);
-  background-color: #ece4d6;
-  border-radius: 8px;
+  gap: 1.1rem;
+  padding: 0 0 1.5rem;
 }
 
-.product-category {
-  margin-bottom: .5rem;
-  color: #494949;
-  font-size: .9rem;
+.hang-sign {
+  position: relative;
+  margin-top: 26px;
+  padding: .55rem 1.2rem;
+  color: #dcc9a6;
+  font: 600 1rem var(--font-serif);
+  background: #1b1a38;
+  border: 2px solid #b98841;
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, .25), 0 6px 8px rgba(0, 0, 0, .45);
+  cursor: pointer;
+
+  // 兩條吊繩
+  &::before {
+    content: "";
+    position: absolute;
+    top: -30px;
+    left: 14px;
+    right: 14px;
+    height: 28px;
+    border: solid #8d7046;
+    border-width: 0 2px;
+  }
+
+  &:hover { color: #ffd9a0; }
+  &.active { color: #23140a; background: #d5a860; }
 }
 
-.product-description {
-  margin-bottom: 1rem;
-  color: var(--text-light);
-  font-size: .7rem;
+.shelves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 2.2rem 0;
+  padding: 0 0 2rem;
+  list-style: none;
 }
 
-.product-price {
+.product-item { display: flex; flex-direction: column; }
+
+// 每件商品站在層板上，相鄰的層板接成一整條
+.product-image {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
+  justify-content: center;
+  height: 220px;
+  padding: 0 14px;
+  border-bottom: 18px solid #5d3f25;
+  border-image: linear-gradient(#8d6540, #5d3f25 25%, #26170b) 1;
 
-  gap: 1rem;
+  img { max-width: 100%; max-height: 208px; object-fit: contain; border-radius: 3px 3px 0 0; box-shadow: 0 0 22px rgba(0, 0, 0, .6); }
+  i { padding-bottom: 10px; color: #8d7046; font-size: 5rem; }
 }
 
-.price {
-  color: #252525;
-  font-size: 1.1rem;
-  font-weight: bold;
+// 釘在層板下的紙標籤
+.product-label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0 12px;
+  padding: .9rem 1rem 1rem;
+  color: #3b2b1d;
+  background: url('../assets/tex-parchment.webp') 0 0 / 420px;
+  box-shadow: 0 6px 10px rgba(0, 0, 0, .45);
+
+  h2 { color: #2a1d12; font-family: var(--font-serif); font-size: 1.1rem; }
+}
+
+.product-category { color: #8a3a16; font-size: .85rem; }
+.product-description { font-size: .9rem; line-height: 1.6; }
+.product-price { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; padding-top: .7rem; }
+.price { color: #8f2417; font-family: var(--font-display); font-weight: 700; }
+.soon { color: #6b553d; font-size: .9rem; }
+
+.buy {
+  padding: .45rem .9rem;
+  color: #f8e9cc;
+  font-size: .92rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: #8f2417;
+  border-radius: 4px;
+  &:hover { background: #ad3020; }
+}
+
+.nothing { padding: 4rem 0; color: #cdb894; text-align: center; }
+
+.closed-sign { max-width: 480px; margin: 0 auto; }
+.closed-chains { display: flex; justify-content: space-between; padding: 0 18%; margin-bottom: -4px; }
+
+.closed-paper {
+  --text-color: #2a1d12;
+  --text-light: #5f4a34;
+  padding: 1.8rem 1.4rem;
+  background: url('../assets/tex-parchment.webp') 0 0 / 520px;
+  box-shadow: inset 0 0 30px rgba(90, 50, 16, .5);
+}
+
+.closed-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.4rem; a { color: #8f2417; font-weight: 600; } }
+
+.goods { display: block; width: 100%; margin-top: 2rem; margin-bottom: -4px; }
+
+.plank { height: 18px; margin: 0 -34px 34px; background: linear-gradient(#8d6540, #5d3f25 25%, #26170b); box-shadow: 0 10px 14px rgba(0, 0, 0, .5); }
+
+@media (max-width: 768px) {
+  .awning { margin: 0 -8px; }
+  .counter-top { margin: 0 -8px; }
+  .stall-back { padding: 29px 14px 0; border-width: 0 8px; }
+  .plank { margin: 0 -14px 24px; }
+  .hang-sign { padding: .5rem .85rem; font-size: .92rem; }
 }

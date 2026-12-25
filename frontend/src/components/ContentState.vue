@@ -41,19 +41,21 @@ export default {
   align-items: center;
   gap: 0.5rem;
   padding: 3rem 1rem;
-  color: #7f8c8d;
+  color: var(--text-light);
   text-align: center;
 }
+/* 載入中先佔住版面，資料到了下方內容才不會被推走 */
+.is-loading { min-height: 90vh; }
 .content-state i {
   font-size: 2.5rem;
-  color: #8f8f8f;
+  color: var(--text-light);
 }
 .content-state-title {
   margin: 0.25rem 0 0;
   font-family: 'Cinzel', serif;
   font-size: 1.2rem;
   font-weight: 700;
-  color: #2c3e50;
+  color: var(--text-color);
 }
 .content-state p {
   margin: 0;
@@ -62,8 +64,8 @@ export default {
   width: 50px;
   height: 50px;
   margin-bottom: 0.5rem;
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid #313131;
+  border: 4px solid var(--line);
+  border-top: 4px solid #ff8a3a;
   border-radius: 50%;
   animation: content-state-spin 1s linear infinite;
 }
@@ -77,12 +79,12 @@ export default {
   padding: 0.6rem 1.4rem;
   border: none;
   border-radius: 6px;
-  background: #474747;
+  background: var(--bronze);
   color: #fff;
   cursor: pointer;
 }
 .content-state .btn:hover {
-  background: #313131;
+  background: var(--bronze);
 }
 @media (prefers-reduced-motion: reduce) {
   .spinner {

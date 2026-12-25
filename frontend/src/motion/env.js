@@ -11,9 +11,6 @@ export function motionAllowed() {
 export function canRun3d() {
   if (!motionAllowed() || !window.WebGL2RenderingContext || !('IntersectionObserver' in window)) return false
   if (navigator.connection && navigator.connection.saveData) return false
-  try {
-    return Boolean(document.createElement('canvas').getContext('webgl2'))
-  } catch {
-    return false
-  }
+  // 不在這裡試開 WebGL（會拖慢第一個畫面）；真的開不起來時 ForgeJourney 會改成靜態版
+  return true
 }

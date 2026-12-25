@@ -1,164 +1,151 @@
-// About.vue (工會資訊) 頁面樣式
-.about-content {
+// 關於：公會的冒險者檔案夾，左邊肖像、右邊紀錄、下排是社群徽章
+.folder {
   display: grid;
-  align-items: start;
-  gap: 2rem;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 2.5rem 3rem;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 3rem;
+  border-radius: 16px;
+  // 外框加車縫線
+  outline: 1px solid rgba(226, 185, 111, .6);
+  outline-offset: -16px;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .5), inset 0 2px 2px rgba(255, 200, 140, .25), 0 30px 60px rgba(0, 0, 0, .6);
 }
 
-.page-title {
-  text-align: center;
-  padding: .5rem;
-  margin-bottom: 30px;
-  font-family: 'Cinzel', serif;
-  font-size: 2rem;
-}
+.portrait { align-self: center; }
 
-.about-text {
-  h2 {
-    margin-bottom: 1rem;
-    color: var(--ink);
+// 星盤比畫大一圈；畫裡圓月的圓心在圖的 (47.8%, 37.6%)
+.astrolabe {
+  position: relative;
+  margin: 0 -1rem;
+  padding: 11% 3% 0 5%;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -4% -4% 8%;
+    background: radial-gradient(closest-side, rgba(120, 130, 230, .4), transparent);
   }
+
+  svg { position: absolute; left: 49%; top: 45.6%; width: 94%; transform: translate(-50%, -50%); overflow: visible; }
+  img { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .5)); }
+}
+.rays { animation: astrolabe-turn 240s linear infinite; }
+@keyframes astrolabe-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .rays { animation: none; } }
+
+.nameplate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .9rem;
+  margin: 1rem 0 0;
+  color: #f3d592;
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  letter-spacing: .14em;
+
+  &::before, &::after { content: ""; flex: 1; max-width: 80px; height: 1px; background: linear-gradient(90deg, transparent, #e2b96f); }
+  &::after { transform: scaleX(-1); }
+  i { width: 9px; height: 9px; margin-left: -.14em; background: #e2b96f; transform: rotate(45deg); }
+}
+
+.record {
+  padding: 3.2rem 2.4rem 2.4rem;
 
   h3 {
-    margin: 1.5rem 0 .5rem 0;
-    color: var(--ink);
+    margin: 1.8rem 0 .8rem;
+    padding-bottom: .3rem;
+    color: #8f2417;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    border-bottom: 1px solid var(--line);
   }
+}
 
-  ul {
-    margin-bottom: 1rem;
-    margin-left: 1.5rem;
-  }
+.intro { color: var(--ink); font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.95; text-wrap: pretty; }
+
+// 彩繪首字
+.cap {
+  float: left;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin: .3rem .9rem 0 0;
+  color: #f6d88c;
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1;
+  background: url('../assets/initial-red.svg') center / 100%;
+  text-shadow: 0 1px 0 #6b430f, 0 2px 0 #4a2c08, 0 0 6px rgba(20, 10, 0, .8);
+}
+
+// 技能：手抄本的條列，紅菱形當標記
+.skills {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: .6rem 1rem;
+  padding: 0;
+  list-style: none;
 
   li {
-    margin-bottom: .5rem;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    font-weight: 600;
+
+    &::before { content: ""; width: 8px; height: 8px; background: #8f2417; transform: rotate(45deg); }
   }
 }
 
-.avatar-image {
-  width: 100%;
-  max-width: 650px;
-  height: auto;
+.contact { margin-top: .6rem; padding: 0 90px 0 1.2rem; }
+.record .seal { position: absolute; right: 18px; bottom: 14px; width: 88px; height: 88px; transform: rotate(-12deg); }
+
+.tracks {
+  grid-column: 1 / -1;
+  text-align: center;
+
+  h3 { color: #f0d6a4; font-family: var(--font-serif); font-size: 1.3rem; }
+  p { color: #d2b893; }
 }
 
-// 保留佔位符樣式作為後備
-.placeholder-image {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 300px;
-  color: var(--text-light);
-  background-color: #ece4d6;
-  border-radius: 8px;
-}
+.medals { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 1.8rem; margin-top: 1.4rem; }
 
-// 社群按鈕樣式
-.social-buttons {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-  margin-top: 1rem;
-}
-
-.social-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 16px;
-  border-radius: 8px;
+.medal {
+  width: 92px;
+  color: #ecd9b4;
+  font-size: .92rem;
   text-decoration: none;
-  color: white;
-  font-weight: 500;
-  font-size: 14px;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  }
 
   i {
-    font-size: 18px;
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto .5rem;
+    color: #3c240b;
+    font-size: 1.6rem;
+    text-shadow: 0 1px 0 rgba(255, 240, 200, .55);
+    background: radial-gradient(circle at 36% 28%, #ffe9b8, #cf9f55 42%, #83571f 85%);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 4px rgba(80, 46, 12, .35), inset 0 0 0 6px rgba(255, 230, 170, .35), 0 7px 10px rgba(0, 0, 0, .5);
+    transition: transform .25s ease;
   }
 
-  span {
-    font-family: inherit;
-  }
+  &:hover { color: #fff; i { transform: translateY(-4px); } }
 }
 
-.plurk-btn {
-  background: linear-gradient(135deg, #fa4300, #cc3d00);
-
-  &:hover {
-    background: linear-gradient(135deg, #cc2200, #a34c00);
-  }
-}
-
-.bluesky-btn {
-  background: linear-gradient(135deg, #00aaff, #0088cc);
-
-  &:hover {
-    background: linear-gradient(135deg, #0088cc, #006699);
-  }
-}
-
-.instagram-btn {
-  background: linear-gradient(135deg, #e4405f, #c13584, #833ab4);
-
-  &:hover {
-    background: linear-gradient(135deg, #c13584, #a02d73, #7029a3);
-  }
-}
-
-.artstation-btn {
-  background: linear-gradient(135deg, #13aff0, #0e8cc4);
-
-  &:hover {
-    background: linear-gradient(135deg, #0e8cc4, #0b7098);
-  }
-}
-
-.discord-btn {
-  background: linear-gradient(135deg, #a172da, #8b5bae);
-
-  &:hover {
-    background: linear-gradient(135deg, #955bae, #764e94);
-  }
-}
-
-.deviantart-btn {
-  background: linear-gradient(135deg, #05cc47, #04a037);
-
-  &:hover {
-    background: linear-gradient(135deg, #04a037, #038029);
-  }
-}
-
-// 響應式設計
-@media (max-width: 768px) {
-  .about-content {
-    grid-template-columns: 1fr;
-  }
-
-  .social-buttons {
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 10px;
-  }
-
-  .social-btn {
-    padding: 10px 12px;
-    font-size: 13px;
-
-    i {
-      font-size: 16px;
-    }
-  }
-}
-
-@media (max-width: 480px) {
-  .social-buttons {
-    grid-template-columns: repeat(2, 1fr);
-  }
+@media (max-width: 860px) {
+  .folder { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 2.2rem 1.6rem; outline-offset: -10px; }
+  .portrait { width: min(380px, 100%); margin: 0 auto; }
+  .astrolabe { margin: 0; }
+  .record { padding: 3rem 1.3rem 1.8rem; }
+  .skills { grid-template-columns: repeat(2, auto); justify-content: start; column-gap: 2rem; }
+  .contact { padding-right: 0; padding-bottom: 90px; }
 }

@@ -1,7 +1,7 @@
 // 公開頁讀取內容。一律只讀「已上架」資料（就算管理員登入中也一樣），
 // 回傳 { status, items }：status 是 ok／empty／unconfigured／error，頁面依此顯示空狀態。
 // 連不上或沒資料時不會回退成任何寫死的假資料。
-import { supabase, MEDIA_BUCKET } from '../lib/supabase'
+import { publicDb } from '../lib/publicDb'
 
 export const LICENSE_LABELS = {
   original: '原創',
@@ -14,8 +14,7 @@ export const LICENSE_LABELS = {
 export function mediaUrl(path) {
   if (!path) return null
   if (/^https?:\/\//i.test(path)) return path
-  if (!supabase) return null
-  return supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl
+  return publicDb ? publicDb.publicUrl(path) : null
 }
 
 export function youtubeEmbedUrl(url) {
@@ -34,7 +33,7 @@ const DEFAULT_ORDER = [
   ['id', true]
 ]
 
-// supabase-js 連不上時會自動重試幾次（約 7 秒）；超過這個時間就當成連不上，顯示錯誤狀態
+// 連不上時會自動重試幾次（約 7 秒）；超過這個時間就當成連不上，顯示錯誤狀態
 export const REQUEST_TIMEOUT_MS = 10000
 
 function withTimeout(promise, ms = REQUEST_TIMEOUT_MS) {
@@ -57,8 +56,8 @@ async function run(query) {
 }
 
 export async function listPublished(table, { order = DEFAULT_ORDER, limit, where } = {}) {
-  if (!supabase) return { status: 'unconfigured', items: [] }
-  let q = supabase.from(table).select('*').eq('is_published', true)
+  if (!publicDb) return { status: 'unconfigured', items: [] }
+  let q = publicDb.from(table).select('*').eq('is_published', true)
   if (where) q = where(q)
   for (const [col, ascending] of order) q = q.order(col, { ascending })
   if (limit) q = q.limit(limit)
@@ -90,15 +89,15 @@ export const listPartners = () => listPublished('partners')
 export const listPortfolioCategories = () => listPublished('portfolio_categories')
 
 export async function getWork(id) {
-  if (!supabase) return { status: 'unconfigured', item: null }
-  const r = await run(supabase.from('works').select('*').eq('id', id).eq('is_published', true).maybeSingle())
+  if (!publicDb) return { status: 'unconfigured', item: null }
+  const r = await run(publicDb.from('works').select('*').eq('id', id).eq('is_published', true).maybeSingle())
   return { status: r.status === 'empty' ? 'notfound' : r.status, item: r.items[0] || null, error: r.error }
 }
 
 export async function getCommission() {
-  if (!supabase) return { status: 'unconfigured', settings: null, prices: [] }
+  if (!publicDb) return { status: 'unconfigured', settings: null, prices: [] }
   const [s, p] = await Promise.all([
-    run(supabase.from('commission_settings').select('*').eq('id', 1).maybeSingle()),
+    run(publicDb.from('commission_settings').select('*').eq('id', 1).maybeSingle()),
     listPublished('commission_prices')
   ])
   if (s.status === 'error' || p.status === 'error') {

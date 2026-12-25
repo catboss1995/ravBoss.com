@@ -3,6 +3,8 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import './style.scss'
+import './styles/materials.scss'
+import './styles/ornament.scss'
 
 const app = createApp(App)
 

@@ -5,6 +5,9 @@
   max-width: 1600px;
   padding: 2rem;
   margin: 0 auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
 }
 
 .page-title {
@@ -28,8 +31,8 @@
     width: 50px;
     height: 50px;
     margin-bottom: 1rem;
-    border: 4px solid #f3f3f3;
-    border-top: 4px solid #313131;
+    border: 4px solid var(--line);
+    border-top: 4px solid #ff8a3a;
     border-radius: 50%;
     animation: spin 1s linear infinite;
   }
@@ -65,7 +68,7 @@
   position: relative;
   padding: 0;
   margin: 0; // 確保沒有預設 margin
-  background: white;
+  background: var(--card-background);
   box-shadow: none; // 移除陰影
   border-radius: 0; // 移除圓角
   overflow: hidden;
@@ -73,7 +76,7 @@
 
   .card-title {
     margin-bottom: .1rem;
-    color: rgb(255, 224, 67);
+    color: #f3d592;
     font-size: 1.3rem;
     font-weight: bold;
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8), 0 1px 3px rgba(0, 0, 0, 0.9); // 雙重陰影增強可讀性
@@ -81,55 +84,29 @@
   }
 }
 
-// 基礎按鈕樣式
-.btn {
-  padding: .75rem 1.5rem;
-  color: var(--ink);
-  font-size: 1rem;
-  font-weight: 500;
-  background: #ece4d6;
-  border: none;
-  border-radius: 6px;
-  transition: all .3s;
-  cursor: pointer;
-
-  &:hover {
-    background: #d5dbdb;
-    transform: translateY(-2px);
-  }
-
-  &.btn-primary {
-    color: white;
-    background: #87959e;
-
-    &:hover {
-      background: #87959e;
-    }
-  }
-}
-
 // 篩選卡片樣式
 .filter-card {
   position: relative;
-  background: white;
-  border-radius: 8px;
+  background: var(--card-background);
+  border-radius: 2px;
   overflow: hidden;
   cursor: pointer;
-  transition: all .3s ease;
+  transition: border-color .3s ease, box-shadow .3s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
-  border: 2px solid transparent;
+  border: 2px solid rgba(226, 185, 111, .4);
 
+  // 卡片本身不位移：往上浮會讓游標離開下緣，卡片又彈回來，來回抖動
   &:hover {
-    transform: translateY(-3px);
+    border-color: rgba(246, 221, 164, .85);
     box-shadow: 0 4px 15px rgba(0, 0, 0, .15);
   }
 
   &.active {
-    border-color: #8f8f8f;
-    box-shadow: 0 4px 15px rgba(168, 131, 74, .35);
+    border-color: #e2b96f;
+    box-shadow: 0 0 26px rgba(120, 110, 230, .4);
     
     .filter-label {
-      background: #8f8f8f;
+      background: var(--bronze);
       color: white;
     }
   }
@@ -226,6 +203,7 @@
   margin: 0 auto;
 }
 
+.masonry-sizer,
 .masonry-item {
   width: calc(33.333%);
   margin-bottom: 0px; // 移除底部間距
@@ -242,7 +220,9 @@
 
 .portfolio-item {
   cursor: pointer;
-  transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+  // 只動放大與陰影；若連 left／top 一起動，會和瀑布流排版打架
+  transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow .3s ease;
+  animation: work-in .35s ease both;
   position: relative;
   z-index: 1;
 
@@ -279,6 +259,8 @@
     }
   }
 }
+
+@keyframes work-in { from { opacity: 0; } }
 
 .portfolio-image {
   position: relative;
@@ -375,7 +357,7 @@
 }
 
 .work-modal-container {
-  background: white;
+  background: var(--card-background);
   border-radius: 12px;
   max-width: 95vw;
   max-height: 90vh;
@@ -392,8 +374,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.5rem;
-  border-bottom: 1px solid #ece4d6;
-  background: #f8f9fa;
+  border-bottom: 1px solid var(--line);
+  background: var(--card-background);
 }
 
 .modal-close {
@@ -430,12 +412,12 @@
     &:disabled {
       opacity: 0.5;
       cursor: not-allowed;
-      background-color: #ece4d6;
+      background-color: var(--surface-2);
       color: var(--text-light);
 
       &:hover {
         transform: none;
-        background-color: #ece4d6;
+        background-color: var(--surface-2);
       }
     }
   }
@@ -470,26 +452,26 @@
   }
   
   &::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: var(--surface-2);
     border-radius: 10px;
   }
   
   &::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
+    background: var(--surface-2);
     border-radius: 10px;
     
     &:hover {
-      background: #a8a8a8;
+      background: var(--bronze);
     }
   }
 }
 
 .work-modal-right {
   flex: 0 0 400px;
-  background: #f8f9fa;
+  background: var(--card-background);
   padding: 1.5rem;
   overflow-y: auto;
-  border-left: 1px solid #ece4d6;
+  border-left: 1px solid var(--line);
   
   // 美化滾動條
   &::-webkit-scrollbar {
@@ -497,16 +479,16 @@
   }
   
   &::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: var(--surface-2);
     border-radius: 10px;
   }
   
   &::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
+    background: var(--surface-2);
     border-radius: 10px;
     
     &:hover {
-      background: #a8a8a8;
+      background: var(--bronze);
     }
   }
 }
@@ -529,7 +511,7 @@
   }
 
   .placeholder-image {
-    background-color: #ece4d6;
+    background-color: var(--surface-2);
     height: 400px;
     display: flex;
     align-items: center;
@@ -560,7 +542,7 @@
     margin-bottom: 1.5rem;
 
     .work-category {
-      background-color: #474747;
+      background-color: var(--bronze);
       color: white;
       padding: 0.4rem 0.8rem;
       border-radius: 4px;
@@ -602,7 +584,7 @@
     li {
       padding: 0.4rem 0;
       color: var(--ink);
-      border-bottom: 1px solid #ece4d6;
+      border-bottom: 1px solid var(--line);
 
       &:last-child {
         border-bottom: none;
@@ -732,7 +714,7 @@
   }
 
   .placeholder-image {
-    background-color: #ece4d6;
+    background-color: var(--surface-2);
     height: 100%;
     display: flex;
     align-items: center;
@@ -904,7 +886,7 @@
   .work-modal-right {
     flex: none;
     border-left: none;
-    border-top: 1px solid #ece4d6;
+    border-top: 1px solid var(--line);
   }
 
   .work-modal-header {
@@ -998,7 +980,7 @@
       width: 100%;
       text-align: center;
       padding: 0.5rem;
-      background-color: #f8f9fa;
+      background-color: var(--card-background);
       border-radius: 4px;
     }
   }

@@ -7,25 +7,29 @@
 
 :root {
   /* 定義全局變量 */
-  --primary-color: #3a322b;
-  --secondary-color: #2a241f;
-  --background-color: #f4efe6;
-  --card-background: #fffdf9;
-  --text-color: #2f2a25;
-  --text-light: #6f655b;
+  --primary-color: #2b2850;
+  --secondary-color: #f1e5d0;
+  --background-color: #0b0b16;
+  --card-background: #131324;
+  --surface-2: #201f38;
+  --bronze: #6e4f2c;
+  --text-color: #ddd6c8;
+  --text-light: #aea7b4;
   --border-radius: 12px;
-  --box-shadow: 0 1px 2px rgba(42,36,31,.06), 0 8px 24px rgba(42,36,31,.08);
+  --box-shadow: 0 1px 0 rgba(255,214,150,.05) inset, 0 14px 34px rgba(0,0,0,.45);
   --transition-speed: 0.3s;
 
-  /* 鴉行會主題色：墨色、木頭、黃銅、羊皮紙 */
-  --ink: #2a241f;
-  --wood: #211c18;
-  --brass: #a8834a;
-  --brass-light: #c9a76a;
+  /* 鐵匠鋪主題：爐邊的暗色工坊。--ink 是主要文字色（亮），--paper-ink 用在羊皮紙上 */
+  --ink: #f1e5d0;
+  --paper-ink: #2a241f;
+  --wood: #191930;
+  --brass: #c79a55;
+  --brass-light: #ecc98a;
   --parchment: #f4efe6;
-  --line: rgba(42,36,31,.12);
+  --line: rgba(236,201,138,.24);
   --font-display: "Cinzel", "Noto Serif TC", serif;
   --font-serif: "Noto Serif TC", "Cinzel", serif;
+  --font-black: "Pirata One", "Cinzel", serif;
   --font-body: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
   
   /* 響應式斷點 */
@@ -34,6 +38,7 @@
 }
 
 html {
+  color-scheme: dark;
   font-size: 16px;
   scroll-behavior: smooth;
 }
@@ -44,8 +49,8 @@ body {
   line-height: 1.7;
   background-color: var(--background-color);
   background-image:
-    radial-gradient(ellipse at top, rgba(255,255,255,.7), transparent 60%),
-    radial-gradient(ellipse at bottom, rgba(168,131,74,.06), transparent 60%);
+    radial-gradient(ellipse at 80% 0%, rgba(58,50,130,.4), transparent 60%),
+    radial-gradient(ellipse at 15% 100%, rgba(150,66,30,.2), transparent 50%);
   background-attachment: fixed;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -81,6 +86,7 @@ body {
   padding: 2rem;
   margin-bottom: 2rem;
   background: var(--card-background);
+  border: 1px solid var(--line);
   box-shadow: var(--box-shadow);
   border-radius: var(--border-radius);
   transition: padding var(--transition-speed);
@@ -110,6 +116,7 @@ body {
   letter-spacing: .04em;
   border: none;
   border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(201,167,106,.4);
   transition: all var(--transition-speed);
   cursor: pointer;
 }
@@ -117,7 +124,7 @@ body {
 .btn:hover {
   background-color: var(--brass);
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(42,36,31,.18);
+  box-shadow: 0 6px 20px rgba(255,120,40,.22);
 }
 
 .btn-primary {
@@ -192,7 +199,7 @@ body {
   width: 100%;
   padding: .75rem;
   font-size: 1rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--line);
   border-radius: 4px;
   transition: all var(--transition-speed);
 }
@@ -276,8 +283,8 @@ body {
   width: 40px;
   height: 40px;
   margin: 0 auto;
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid var(--primary-color);
+  border: 4px solid var(--surface-2);
+  border-top: 4px solid #ff8a3a;
   border-radius: 50%;
   animation: spin 2s linear infinite;
 }
@@ -334,8 +341,10 @@ img {
 
 /* 內文連結（按鈕與導覽另有樣式） */
 .page-container p a:not([class]),
-.page-container li a:not([class]) {
-  color: #7d5c28;
+.page-container li a:not([class]),
+.page-container a[class=""],
+.form-container a[class=""] {
+  color: var(--brass-light);
   text-underline-offset: .2em;
 }
 
@@ -359,7 +368,7 @@ h1.page-title::after,
   max-width: 70%;
   height: 22px;
   margin: .9rem auto 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 24'%3E%3Cg fill='%23a8834a'%3E%3Ccircle cx='7' cy='12' r='5'/%3E%3Crect x='12' y='9.5' width='30' height='5' rx='2' fill='%234a3120'/%3E%3Cpath d='M42 2h6v20h-6z'/%3E%3C/g%3E%3Cpath d='M48 8h190l20 4H48z' fill='%23b9b4ac'/%3E%3Cpath d='M48 12h210l-20 4H48z' fill='%236f6a64'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 24'%3E%3Cg fill='%23a8834a'%3E%3Ccircle cx='7' cy='12' r='5'/%3E%3Crect x='12' y='9.5' width='30' height='5' rx='2' fill='%237a4a28'/%3E%3Cpath d='M42 2h6v20h-6z'/%3E%3C/g%3E%3Cpath d='M48 8h190l20 4H48z' fill='%23b9b4ac'/%3E%3Cpath d='M48 12h210l-20 4H48z' fill='%236f6a64'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* 換頁劍光 */
