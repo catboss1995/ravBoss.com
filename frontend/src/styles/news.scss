@@ -1,17 +1,17 @@
 // News.vue (冒險日誌) 頁面樣式
 .news-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #646464 100%);
+  background: transparent;
 }
 
 .hero-section {
   padding: 4rem 2rem;
   color: white;
   text-align: center;
-  background: linear-gradient(135deg, #acacacff 0%, #646464 100%);
+  background-color: var(--wood);
   border-radius: 8px;
   margin-bottom: 2rem;
-  background-image: url('https://images.pexels.com/photos/1762851/pexels-photo-1762851.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+  background-image: url('../assets/woodBk02.webp');
   background-size: cover;
   background-position: center;
   position: relative;
@@ -61,10 +61,10 @@
 
 .filter-tab {
   padding: .75rem 1.5rem;
-  color: #7f8c8d;
+  color: var(--text-light);
   font-weight: 500;
   background: white;
-  border: 2px solid #ecf0f1;
+  border: 2px solid #ece4d6;
   border-radius: 25px;
   transition: all .3s;
   cursor: pointer;
@@ -90,7 +90,7 @@
   width: 50px;
   height: 50px;
   margin: 0 auto 1rem;
-  border: 4px solid #ecf0f1;
+  border: 4px solid #ece4d6;
   border-left: 4px solid #474747;
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -114,12 +114,12 @@
   margin: 2rem 0;
   padding-bottom: 0.5rem;
   border-bottom: 3px solid #474747;
-  color: #2c3e50;
+  color: var(--ink);
 }
 
 .no-posts {
   padding: 4rem 2rem;
-  color: #7f8c8d;
+  color: var(--text-light);
   text-align: center;
 
   &-icon {
@@ -239,14 +239,14 @@
 
 .post-title {
   margin-bottom: 1rem;
-  color: #2c3e50;
+  color: var(--ink);
   font-size: 1.3rem;
   line-height: 1.4;
 }
 
 .post-excerpt {
   margin-bottom: 1.5rem;
-  color: #34495e;
+  color: var(--ink);
   line-height: 1.6;
   flex-grow: 1;
 }
@@ -263,7 +263,7 @@
   display: flex;
   align-items: center;
   font-size: 0.9rem;
-  color: #7f8c8d;
+  color: var(--text-light);
 }
 
 .author-avatar {
@@ -275,7 +275,7 @@
 }
 
 .post-author {
-  color: #7f8c8d;
+  color: var(--text-light);
 }
 
 .read-more {
@@ -309,9 +309,9 @@
 
 .pagination-btn {
   padding: .75rem 1.5rem;
-  color: #7f8c8d;
+  color: var(--text-light);
   background: white;
-  border: 2px solid #ecf0f1;
+  border: 2px solid #ece4d6;
   border-radius: 8px;
   transition: all .3s;
   cursor: pointer;
@@ -337,7 +337,7 @@
   height: 40px;
   color: #414141ff;
   background: white;
-  border: 2px solid #ecf0f1;
+  border: 2px solid #ece4d6;
   border-radius: 8px;
   transition: all .3s;
   cursor: pointer;
@@ -394,7 +394,7 @@
   width: 40px;
   height: 40px;
   font-size: 1.5rem;
-  background: #ecf0f1;
+  background: #ece4d6;
   border: none;
   border-radius: 50%;
   transition: all .3s;
@@ -416,13 +416,13 @@
 .modal-title {
   padding: 1rem 2rem;
   margin: 0;
-  color: #2c3e50;
+  color: var(--ink);
   font-size: 1.8rem;
 }
 
 .modal-content {
   padding: 0 2rem 2rem;
-  color: #34495e;
+  color: var(--ink);
   font-size: 1.1rem;
   line-height: 1.8;
   
@@ -431,7 +431,7 @@
   }
   
   strong {
-    color: #2c3e50;
+    color: var(--ink);
   }
   
   li {
@@ -442,21 +442,21 @@
 
 .modal-footer {
   padding: 1rem 2rem 2rem;
-  color: #7f8c8d;
-  border-top: 1px solid #ecf0f1;
+  color: var(--text-light);
+  border-top: 1px solid #ece4d6;
 }
 
 // 相關文章區塊
 .related-posts {
   margin-top: 2rem;
   padding: 1.5rem 2rem;
-  border-top: 1px solid #ecf0f1;
+  border-top: 1px solid #ece4d6;
 }
 
 .related-title {
   font-size: 1.3rem;
   margin-bottom: 1rem;
-  color: #2c3e50;
+  color: var(--ink);
 }
 
 .related-list {
@@ -482,7 +482,7 @@
 .related-item-title {
   font-size: 1rem;
   margin-bottom: 0.5rem;
-  color: #2c3e50;
+  color: var(--ink);
 }
 
 // 響應式設計

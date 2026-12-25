@@ -9,7 +9,7 @@
   margin-bottom: 2rem;
   font-family: 'Cinzel', serif;
   font-size: 2rem;
-  color: #2c3e50;
+  color: var(--ink);
 }
 
 // 名片卡片區塊樣式
@@ -18,7 +18,7 @@
   
   h2.section-title {
     margin-bottom: 1.5rem;
-    color: #2c3e50;
+    color: var(--ink);
     font-size: 1.5rem;
     font-weight: 600;
     text-align: center;

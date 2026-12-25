@@ -12,15 +12,6 @@
   font-size: 2rem;
   color: $primary-text;
   position: relative;
-  
-  &::after {
-    content: '';
-    display: block;
-    width: 100px;
-    height: 3px;
-    background: linear-gradient(to right, $gray-400, $gray-600);
-    margin: 0.5rem auto 0;
-  }
 }
 
 // 載入中動畫
@@ -49,7 +40,7 @@
 // 布告欄容器
 .board-container {
   background-color: $dark-bg;
-  background-image: url('../assets/woodBk02.png');
+  background-image: url('../assets/woodBk02.webp');
   background-blend-mode: overlay;
   background-size: cover;
   border-radius: 10px;

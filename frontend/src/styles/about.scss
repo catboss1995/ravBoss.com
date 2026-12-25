@@ -17,12 +17,12 @@
 .about-text {
   h2 {
     margin-bottom: 1rem;
-    color: #2c3e50;
+    color: var(--ink);
   }
 
   h3 {
     margin: 1.5rem 0 .5rem 0;
-    color: #34495e;
+    color: var(--ink);
   }
 
   ul {
@@ -47,8 +47,8 @@
   justify-content: center;
   align-items: center;
   height: 300px;
-  color: #7f8c8d;
-  background-color: #ecf0f1;
+  color: var(--text-light);
+  background-color: #ece4d6;
   border-radius: 8px;
 }
 

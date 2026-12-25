@@ -204,7 +204,7 @@ async function logout() {
 
 onMounted(async () => {
   if (!configured) return
-  document.title = '內容管理｜RavBoss.com'
+  document.title = '內容管理｜RavBoss'
   try {
     await evaluate(await getSession())
   } catch (e) {

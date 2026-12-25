@@ -36,32 +36,32 @@
         <h3>社群連結</h3>
         <p>關注我的冒險足跡，獲取最新作品動態！</p>
         <div class="social-buttons">
-          <a href="https://www.plurk.com/ktv80607" target="_blank" class="social-btn plurk-btn">
+          <a href="https://www.plurk.com/ktv80607" target="_blank" rel="noopener noreferrer" class="social-btn plurk-btn">
             <i class="fa-solid fa-feather"></i>
             <span>Plurk</span>
           </a>
           
-          <a href="https://bsky.app/profile/catbosstw.bsky.social" target="_blank" class="social-btn bluesky-btn">
+          <a href="https://bsky.app/profile/catbosstw.bsky.social" target="_blank" rel="noopener noreferrer" class="social-btn bluesky-btn">
             <i class="fas fa-cloud"></i>
             <span>Bluesky</span>
           </a>
           
-          <a href="https://www.instagram.com/fishbosscat/" target="_blank" class="social-btn instagram-btn">
+          <a href="https://www.instagram.com/fishbosscat/" target="_blank" rel="noopener noreferrer" class="social-btn instagram-btn">
             <i class="fab fa-instagram"></i>
             <span>Instagram</span>
           </a>
           
-          <a href="https://www.artstation.com/catboss1995" target="_blank" class="social-btn artstation-btn">
+          <a href="https://www.artstation.com/catboss1995" target="_blank" rel="noopener noreferrer" class="social-btn artstation-btn">
             <i class="fab fa-artstation"></i>
             <span>ArtStation</span>
           </a>
           
-          <a href="https://discord.gg/catboss1995" target="_blank" class="social-btn discord-btn">
+          <a href="https://discord.gg/catboss1995" target="_blank" rel="noopener noreferrer" class="social-btn discord-btn">
             <i class="fab fa-discord"></i>
             <span>Discord</span>
           </a>
           
-          <a href="https://www.deviantart.com/catbosstw" target="_blank" class="social-btn deviantart-btn">
+          <a href="https://www.deviantart.com/catbosstw" target="_blank" rel="noopener noreferrer" class="social-btn deviantart-btn">
             <i class="fa-brands fa-deviantart"></i>
             <span>Deviantart</span>
           </a>
@@ -69,14 +69,14 @@
       </div>
 
       <div class="about-image">
-        <img :src="avatarImage" alt="冒險者肖像" class="avatar-image" />
+        <img :src="avatarImage" alt="冒險者肖像" class="avatar-image" width="900" height="891" />
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import avatarImage from '../assets/me.png';
+import avatarImage from '../assets/me.webp';
 
 export default {
   name: "About",

@@ -6,7 +6,8 @@
   <div class="page-container no-top-margin">
     <!-- 英雄橫幅區域 -->
     <section class="hero-banner"
-      :style="{ backgroundImage: `url(${heroBannerUrl}), linear-gradient(135deg, #667eea 0%, #764ba2 100%)` }">
+      :style="{ backgroundImage: `url(${heroBannerUrl}), linear-gradient(135deg, #3a322b 0%, #211c18 100%)` }">
+      <EmberField />
       <div class="hero-overlay">
         <div class="hero-content">
           <h1 class="hero-title">旅程起點 Journey Start</h1>
@@ -20,23 +21,26 @@
       </div>
     </section>
 
+    <!-- 捲動 3D：鍛造一把劍。不支援 WebGL、省流量或減少動態時不顯示 -->
+    <ForgeJourney />
+
     <!-- 修復中間三個卡片區域 -->
     <div class="features">
-      <div class="card">
+      <div v-reveal="0" class="card">
         <span class="card-icon" aria-hidden="true"><i class="fas fa-store"></i></span>
         <h3 class="card-title">公會市集</h3>
         <p>探索各種珍稀物品和裝備，尋找你需要的冒險道具。</p>
         <router-link to="/store" class="btn">進入市集</router-link>
       </div>
 
-      <div class="card">
+      <div v-reveal="1" class="card">
         <span class="card-icon" aria-hidden="true"><i class="fas fa-book-open"></i></span>
         <h3 class="card-title">冒險日誌</h3>
         <p>記錄著每一次冒險的精彩瞬間和創作軌跡。</p>
         <router-link to="/news" class="btn">翻閱日誌</router-link>
       </div>
 
-      <div class="card">
+      <div v-reveal="2" class="card">
         <span class="card-icon" aria-hidden="true"><i class="fas fa-users"></i></span>
         <h3 class="card-title">冒險者</h3>
         <p>認識更多志同道合的冒險夥伴，一起踏上旅程。</p>
@@ -48,7 +52,7 @@
     <section v-if="featured.length" class="featured-works" aria-labelledby="featured-title">
       <h2 id="featured-title" class="featured-heading">精選作品 Featured</h2>
       <ul class="featured-list">
-        <li v-for="work in featured" :key="work.id">
+        <li v-for="(work, i) in featured" :key="work.id" v-reveal="i % 3">
           <router-link :to="`/work/${work.id}`" class="featured-item">
             <img v-if="mediaUrl(work.image_path)" :src="mediaUrl(work.image_path)" :alt="work.title" loading="lazy" />
             <span class="featured-name">{{ work.title }}</span>
@@ -59,7 +63,7 @@
     </section>
 
     <!-- 完整布告欄區域 -->
-    <section class="bulletin" aria-labelledby="bulletin-title">
+    <section v-reveal class="bulletin" aria-labelledby="bulletin-title">
       <div class="board-frame"
         :style="{ backgroundImage: `linear-gradient(rgba(74, 56, 44, 0.7), rgba(59, 45, 35, 0.8) 70%), url(${bulletinBgUrl})` }">
         <header class="board-header">
@@ -154,15 +158,20 @@
 </template>
 
 <script>
-import fantasyRiverScene from '../assets/fantasy-river-scene.jpg';
-import redWoodBackground from '../assets/woodBk02.png';
+import fantasyRiverScene from '../assets/fantasy-river-scene.webp';
+import fantasyRiverSceneSmall from '../assets/fantasy-river-scene-sm.webp';
+import redWoodBackground from '../assets/woodBk02.webp';
 import ContentState from '../components/ContentState.vue';
+import EmberField from '../components/EmberField.vue';
+import ForgeJourney from '../components/ForgeJourney.vue';
+import reveal from '../motion/reveal';
 import { listAnnouncements, listFeaturedWorks, mediaUrl, formatDate } from '../services/content';
 import { boardFilters, matchesBoardFilter, formatTimeAgo, rotationFor } from '../services/board';
 
 export default {
   name: "Home",
-  components: { ContentState },
+  components: { ContentState, EmberField, ForgeJourney },
+  directives: { reveal },
   data() {
     return {
       flyers: [],
@@ -179,7 +188,8 @@ export default {
   },
   computed: {
     heroBannerUrl() {
-      return fantasyRiverScene;
+      // 手機載小張的，省流量
+      return window.innerWidth <= 768 ? fantasyRiverSceneSmall : fantasyRiverScene;
     },
     bulletinBgUrl() {
       return redWoodBackground;
