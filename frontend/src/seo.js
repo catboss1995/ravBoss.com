@@ -14,7 +14,7 @@ export const PAGE_META = {
   portfolio: { title: '冒險相簿 Portfolio', description: '貓大的奇幻插畫作品集：場景插畫、人物插畫、手繪與隨筆塗鴉，附草稿、上色過程與創作說明。' },
   commission: { title: '委託鐵匠鋪 Commission', description: '貓大的繪圖委託：頭像、半身、全身角色與精細插畫的參考價目、委託流程與使用授權說明。' },
   board: { title: '告示板 Board', description: 'RavBoss 的最新公告與活動消息。' },
-  store: { title: '公會市集 Goods', description: 'RavBoss 的周邊與商品。' },
+  store: { title: '公會市集 Goods', description: '貓大自製的免費工具：靈光閣 Lumina Craft 繪師委託工作室、瀏覽器翻譯與擋廣告擴充，以及 RavBoss 的周邊商品。' },
   links: { title: '冒險者 Friends Links', description: '一起冒險的創作夥伴與推薦連結。' },
   terms: { title: '委託契約 Terms', description: '貓大繪圖委託契約：委託流程、付款條件、修改次數、著作權與使用授權、取消與交付規定。' },
   news: { title: '冒險日誌 Blog', description: '貓大的創作紀錄與冒險故事。' },

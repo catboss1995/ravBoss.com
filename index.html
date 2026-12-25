@@ -20,20 +20,11 @@
     <meta property="og:image:alt" content="RavBoss 貓大的奇幻插畫與委託" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0b0b16" />
-    <!-- 字型：Cinzel（英文標題）、Noto Serif TC（中文標題）、Noto Sans TC（內文） -->
+    <!-- 英文標題字型在這裡載入；中文的 Noto Serif TC／Noto Sans TC 只下載用到的字，見 frontend/src/services/webfonts.js -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- 可變字重：一個檔涵蓋所有粗細。media="print" 讓樣式表在背景下載，不擋住第一個畫面 -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500..700&family=Pirata+One&family=Noto+Serif+TC:wght@600..700&display=swap" media="print" onload="this.media='all'">
-    <script>
-        // 內文黑體只給桌機下載：手機系統內建幾乎相同的字型，省下約 2 MB
-        if (window.matchMedia('(min-width: 769px)').matches) {
-            var l = document.createElement('link');
-            l.rel = 'stylesheet';
-            l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&display=swap';
-            document.head.appendChild(l);
-        }
-    </script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500..700&family=Pirata+One&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&family=Noto+Serif+TC:wght@600..700&display=swap"></noscript>
     <!-- Font Awesome CDN -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>

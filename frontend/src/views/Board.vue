@@ -69,7 +69,7 @@
     <div v-if="showAnnouncementModal" class="announcement-modal-overlay" @click="closeAnnouncementModal">
       <div class="announcement-modal-container" role="dialog" aria-modal="true" :aria-label="selectedAnnouncement.title" @click.stop>
         <button type="button" class="modal-close" aria-label="關閉" @click="closeAnnouncementModal">×</button>
-        <img v-if="mediaUrl(selectedAnnouncement.image_path)" :src="mediaUrl(selectedAnnouncement.image_path)" alt="公告圖片" class="announcement-modal-image" />
+        <img v-if="mediaUrl(selectedAnnouncement.image_path)" :src="mediaUrl(selectedAnnouncement.image_path, 1400)" alt="公告圖片" class="announcement-modal-image" />
         <h2>{{ selectedAnnouncement.title }}</h2>
         <time class="notice-meta" :datetime="selectedAnnouncement.published_at" :title="formatDate(selectedAnnouncement.published_at)">
           {{ formatTimeAgo(selectedAnnouncement.published_at) }}

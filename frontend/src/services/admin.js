@@ -1,6 +1,7 @@
 // 後台用的 Supabase 操作。所有權限由資料庫 RLS 把關，前端這裡只是方便的包裝：
 // 就算有人改前端程式，沒有管理員身分也寫不進資料庫。
 import { supabase, MEDIA_BUCKET } from '../lib/supabase'
+import { THUMB_WIDTHS, variantPaths } from './thumbs'
 
 function need() {
   if (!supabase) throw new Error('尚未設定 Supabase（VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY）')
@@ -180,15 +181,44 @@ export function storagePathFor(file, folder, now = Date.now(), rand = Math.rando
   return `${safeFolder}/${now}-${rand.toString(36).slice(2, 8)}.${ext}`
 }
 
-export async function uploadImage(file, folder) {
-  const path = storagePathFor(file, folder)
-  check(
-    await need().storage.from(MEDIA_BUCKET).upload(path, file, {
-      cacheControl: '31536000',
-      contentType: file.type,
-      upsert: false
-    })
-  )
+// 在瀏覽器裡把圖縮成列表用（640）和內頁用（1400）兩種寬度。動圖、或瀏覽器做不到時回空陣列
+async function smallVersions(file) {
+  if (file.type === 'image/gif' || typeof createImageBitmap !== 'function') return []
+  const full = await createImageBitmap(file)
+  const out = []
+  for (const max of THUMB_WIDTHS) {
+    const width = Math.min(max, full.width)
+    const height = Math.max(1, Math.round((full.height * width) / full.width))
+    const bitmap = await createImageBitmap(full, { resizeWidth: width, resizeHeight: height, resizeQuality: 'high' })
+    const canvas = Object.assign(document.createElement('canvas'), { width, height })
+    canvas.getContext('2d').drawImage(bitmap, 0, 0)
+    bitmap.close()
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.85))
+    if (!blob || blob.type !== 'image/webp') return []
+    out.push(blob)
+  }
+  full.close()
+  return out
+}
+
+// 縮圖先傳，兩張都成功才用帶 _s 記號的檔名；縮圖失敗不影響原圖上傳
+export async function uploadImage(file, folder, shrink = smallVersions) {
+  const plain = storagePathFor(file, folder)
+  const bucket = need().storage.from(MEDIA_BUCKET)
+  const put = async (path, body) =>
+    check(await bucket.upload(path, body, { cacheControl: '31536000', contentType: body.type, upsert: false }))
+  let path = plain
+  const marked = plain.replace(/(\.\w+)$/, '_s$1')
+  try {
+    const small = await shrink(file)
+    if (small.length) {
+      await Promise.all(variantPaths(marked).map((p, i) => put(p, small[i])))
+      path = marked
+    }
+  } catch (e) {
+    console.warn('縮圖沒有產生，只上傳原圖：', e)
+  }
+  await put(path, file)
   return path
 }
 
@@ -196,7 +226,7 @@ export async function uploadImage(file, folder) {
 export async function removeImages(paths) {
   const own = [...new Set(paths.filter((p) => p && !/^https?:\/\//i.test(p)))]
   if (!own.length) return null
-  const { error } = await need().storage.from(MEDIA_BUCKET).remove(own)
+  const { error } = await need().storage.from(MEDIA_BUCKET).remove(own.flatMap((p) => [p, ...variantPaths(p)]))
   return error ? error.message : null
 }
 

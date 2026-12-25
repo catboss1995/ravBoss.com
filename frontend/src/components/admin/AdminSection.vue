@@ -16,7 +16,7 @@
     <ul v-else class="item-list">
       <li v-for="(r, i) in rows" :key="r.id" :class="['item', { unpublished: !r.is_published }]">
         <div class="thumb" v-if="section.imageField">
-          <img v-if="mediaUrl(r[section.imageField])" :src="mediaUrl(r[section.imageField])" alt="" loading="lazy" />
+          <img v-if="mediaUrl(r[section.imageField])" :src="mediaUrl(r[section.imageField], 640)" alt="" loading="lazy" />
           <i v-else class="fas fa-image" aria-hidden="true"></i>
         </div>
         <div class="item-main">

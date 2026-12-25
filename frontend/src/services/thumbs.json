@@ -1,0 +1,69 @@
+{
+  "seed/partners/ads01.jpg": [
+    640
+  ],
+  "seed/partners/ads02.jpg": [
+    640
+  ],
+  "seed/partners/ads06.jpg": [
+    640
+  ],
+  "seed/partners/logo02.jpg": [
+    640
+  ],
+  "seed/partners/logo04.jpg": [
+    640
+  ],
+  "seed/works/c.webp": [
+    640,
+    1400
+  ],
+  "seed/works/character_ligh.webp": [
+    640,
+    1400
+  ],
+  "seed/works/cl01.webp": [
+    640
+  ],
+  "seed/works/cl02.webp": [
+    640
+  ],
+  "seed/works/dlc02-1.webp": [
+    640
+  ],
+  "seed/works/dlc02-2.webp": [
+    640,
+    1400
+  ],
+  "seed/works/flll.webp": [
+    640
+  ],
+  "seed/works/iyaya.webp": [
+    640
+  ],
+  "seed/works/kalu.webp": [
+    640,
+    1400
+  ],
+  "seed/works/money01.webp": [
+    640,
+    1400
+  ],
+  "seed/works/money02.webp": [
+    640,
+    1400
+  ],
+  "seed/works/sceneB.webp": [
+    640
+  ],
+  "seed/works/sk01.webp": [
+    640
+  ],
+  "seed/works/sk02.webp": [
+    640
+  ],
+  "seed/works/sketch.webp": [
+    640,
+    1400
+  ]
+}

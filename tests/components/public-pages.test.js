@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mountAt } from './helpers'
 
-const fixtures = vi.hoisted(() => ({ result: { status: 'empty', items: [] }, commission: null, work: null }))
+const fixtures = vi.hoisted(() => ({ result: { status: 'empty', items: [] }, commission: null, work: null, tools: [] }))
 
+vi.mock('../../frontend/src/services/tools', async (orig) => ({ ...(await orig()), listTools: vi.fn(async () => fixtures.tools) }))
 vi.mock('../../frontend/src/services/content', async (orig) => {
   const real = await orig()
   const list = vi.fn(async () => fixtures.result)
@@ -33,6 +34,7 @@ const pages = { Portfolio, Store, News, Board, Links }
 
 beforeEach(() => {
   fixtures.result = { status: 'empty', items: [] }
+  fixtures.tools = []
 })
 
 describe.each(Object.entries(pages))('%s', (name, page) => {
@@ -135,6 +137,19 @@ describe('有資料時', () => {
     expect(links[0].attributes('href')).toBe('https://shopee.tw/x')
     expect(links[0].attributes('rel')).toContain('noopener')
     expect(w.text()).toContain('即將開賣')
+  })
+
+  it('Store 顯示零件鋪的工具，靈光閣是主打並連到官網', async () => {
+    fixtures.tools = [
+      { id: 'lumina-craft', name: '靈光閣', summary: '委託工作室', license: '免費', platforms: ['Windows'], features: ['看板'], url: 'https://catboss-parts.pages.dev/software-lumina-craft', homepage: 'https://lumina-craft.pages.dev/' },
+      { id: 'hf-lens', name: 'HF Lens', summary: '助手', license: '免費', platforms: ['Chrome'], features: [], url: 'https://catboss-parts.pages.dev/software-hf-lens' }
+    ]
+    const w = await mountAt(Store)
+    expect(w.find('.flagship').text()).toContain('靈光閣')
+    expect(w.find('.flagship-links a').attributes('href')).toBe('https://lumina-craft.pages.dev/')
+    expect(w.findAll('.product-item').length).toBe(1)
+    expect(w.text()).not.toContain('市集還沒開張')
+    expect(w.text()).toContain('周邊商品準備中')
   })
 
   it('News 內文用純文字渲染，不執行 HTML', async () => {

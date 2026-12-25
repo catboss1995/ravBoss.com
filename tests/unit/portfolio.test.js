@@ -24,7 +24,7 @@ describe('portfolio', () => {
     expect(w.license).toBe('委託作品（已獲公開授權）')
     expect(w.gallery).toEqual([
       { type: 'youtube', title: '', embed: 'https://www.youtube-nocookie.com/embed/GoS0W3mMUUg' },
-      { type: 'image', title: '草稿', url: 'https://cdn.test/b.webp' }
+      { type: 'image', title: '草稿', url: 'https://cdn.test/b.webp', thumb: 'https://cdn.test/b.webp', preview: 'https://cdn.test/b.webp' }
     ])
   })
 

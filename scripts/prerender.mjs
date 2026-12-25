@@ -70,7 +70,7 @@ export function bodies(data, pages) {
     links: `${head('links', '商會夥伴 Fellow Allies')}${data.partners.map((c) => `<h2>${esc(c.name)}</h2>${p(c.subtitle)}${p(c.tagline)}`).join('')}`,
     board: `${head('board', '布告總覽 Boards')}${data.announcements.map((a) => `<h2>${esc(a.title)}</h2>${p(a.summary || a.body)}`).join('')}`,
     news: `${head('news', '冒險日誌')}${data.posts.map((a) => `<h2>${esc(a.title)}</h2>${p(a.excerpt || a.summary)}`).join('')}`,
-    store: `${head('store', '商鋪 Artifact Shop')}${data.products.map((a) => `<h2>${esc(a.name)}</h2>${p(a.description)}`).join('')}`
+    store: `${head('store', '商鋪 Artifact Shop')}${(data.tools || []).map((t) => `<h2>${link(t.url, t.name)}</h2>${p(t.summary)}${list(t.features.map(esc))}${t.homepage ? `<p>${link(t.homepage, `${t.name} 官網`)}</p>` : ''}`).join('')}${data.products.map((a) => `<h2>${esc(a.name)}</h2>${p(a.description)}`).join('')}`
   }
 }
 
@@ -108,6 +108,13 @@ export function pageLd(name, data, pages) {
       priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'TWD', minPrice: Number(r.price_min), ...(r.price_max != null && { maxPrice: Number(r.price_max) }) }
     }))
     return jsonLd([page('WebPage'), { '@type': 'Service', name: '奇幻插畫與角色繪圖委託', serviceType: '繪圖委託', url: abs('commission/'), provider: ARTIST, ...(offers.length && { hasOfferCatalog: { '@type': 'OfferCatalog', name: '委託類型與價目', itemListElement: offers } }) }, artist(pages), trail])
+  }
+  if (name === 'store' && (data.tools || []).length) {
+    const apps = data.tools.map((t, i) => ({
+      '@type': 'ListItem', position: i + 1,
+      item: { '@type': 'SoftwareApplication', name: t.name, description: t.summary, url: t.homepage || t.url, operatingSystem: t.platforms.join(', '), author: ARTIST, ...(t.image && { screenshot: t.image }) }
+    }))
+    return jsonLd([page('CollectionPage', { mainEntity: { '@type': 'ItemList', itemListElement: apps } }), artist(pages), trail])
   }
   return jsonLd([page('WebPage'), trail])
 }

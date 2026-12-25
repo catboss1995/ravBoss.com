@@ -27,7 +27,7 @@
         <article :class="['ally', { plain: !hasAd(card) }]">
           <div class="crest" :style="crestBackground(card)">
             <div class="card-avatar">
-              <img v-if="mediaUrl(card.avatar_path)" v-halftone :src="mediaUrl(card.avatar_path)" :alt="card.name" loading="lazy" />
+              <img v-if="mediaUrl(card.avatar_path)" v-halftone :src="mediaUrl(card.avatar_path, 640)" :alt="card.name" loading="lazy" />
               <SiteAvatar v-else :name="card.name" :urls="validLinks(card).map((l) => l.url)" />
             </div>
           </div>
@@ -52,7 +52,7 @@
               class="ad-block"
             >
               <template v-if="mediaUrl(card.ad_image_path)">
-                <img :src="mediaUrl(card.ad_image_path)" :alt="card.ad_title || `${card.name} 宣傳圖`" v-halftone class="ad-image" loading="lazy" />
+                <img :src="mediaUrl(card.ad_image_path, 640)" :alt="card.ad_title || `${card.name} 宣傳圖`" v-halftone class="ad-image" loading="lazy" />
                 <div v-if="card.ad_title" class="ad-text-overlay">{{ card.ad_title }}</div>
               </template>
               <template v-else>{{ card.ad_title || '前往看看' }}</template>
@@ -86,7 +86,7 @@ const hasAd = (card) => Boolean(mediaUrl(card.ad_image_path) || safeUrl(card.ad_
 
 // 牌面上半部：後台有設背景圖就鋪在紋章後面
 function crestBackground(card) {
-  const bg = mediaUrl(card.card_bg_path)
+  const bg = mediaUrl(card.card_bg_path, 640)
   return bg ? { backgroundImage: `url("${bg.replace(/"/g, '%22')}")` } : undefined
 }
 

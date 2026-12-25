@@ -2,6 +2,7 @@
 // 回傳 { status, items }：status 是 ok／empty／unconfigured／error，頁面依此顯示空狀態。
 // 連不上或沒資料時不會回退成任何寫死的假資料。
 import { publicDb } from '../lib/publicDb'
+import { smallVersion } from './thumbs'
 
 export const LICENSE_LABELS = {
   original: '原創',
@@ -11,9 +12,13 @@ export const LICENSE_LABELS = {
   private: '不公開'
 }
 
-export function mediaUrl(path) {
+// width：畫面上大約需要的寬度（640 或 1400）；有縮圖就回縮圖，沒給或沒有縮圖就回原圖
+export function mediaUrl(path, width) {
   if (!path) return null
   if (/^https?:\/\//i.test(path)) return path
+  const small = width ? smallVersion(path, width) : null
+  if (small && small.local) return import.meta.env.BASE_URL + small.local
+  if (small && publicDb) return publicDb.publicUrl(small.stored)
   return publicDb ? publicDb.publicUrl(path) : null
 }
 

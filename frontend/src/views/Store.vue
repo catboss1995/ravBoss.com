@@ -9,7 +9,52 @@
     <div class="stall">
       <div class="awning" aria-hidden="true"></div>
       <div class="stall-back wood">
+        <!-- 自製工具：資料來自零件鋪，靈光閣是主打 -->
+        <section v-if="tools.length" class="tools" aria-labelledby="tools-title">
+          <h2 id="tools-title" class="shelf-title">貓大的自製工具</h2>
+          <p class="shelf-lede">畫圖之外也打造軟體，全部免費下載。</p>
+
+          <article v-if="lumina" class="flagship">
+            <a :href="lumina.url" target="_blank" rel="noopener noreferrer" class="flagship-shot" :aria-label="`${lumina.name} 介紹與下載`">
+              <img v-if="lumina.image && !broken.lumina" :src="lumina.image" :alt="lumina.caption" loading="lazy" @error="broken.lumina = true" />
+              <i v-else class="fas fa-box-open" aria-hidden="true"></i>
+            </a>
+            <div class="flagship-text">
+              <h3><img v-if="lumina.icon && !broken.luminaIcon" :src="lumina.icon" alt="" width="44" height="44" @error="broken.luminaIcon = true" />{{ lumina.name }}</h3>
+              <p>{{ lumina.summary }}</p>
+              <ul>
+                <li v-for="f in lumina.features" :key="f">{{ f }}</li>
+              </ul>
+              <p class="tool-meta">{{ [lumina.license, ...lumina.platforms].filter(Boolean).join('・') }}</p>
+              <div class="flagship-links">
+                <a v-if="lumina.homepage" :href="lumina.homepage" target="_blank" rel="noopener noreferrer" class="btn">前往靈光閣官網</a>
+                <a :href="lumina.url" target="_blank" rel="noopener noreferrer" class="btn">介紹與下載</a>
+              </div>
+            </div>
+          </article>
+
+          <ul v-if="otherTools.length" class="shelves">
+            <li v-for="tool in otherTools" :key="tool.id" class="product-item">
+              <div class="product-image">
+                <img v-if="tool.thumb && !broken[tool.id]" :src="tool.thumb" :alt="tool.caption" loading="lazy" @error="broken[tool.id] = true" />
+                <i v-else class="fas fa-box-open" aria-hidden="true"></i>
+              </div>
+              <div class="product-label">
+                <h3>{{ tool.name }}</h3>
+                <p class="product-category">{{ tool.platforms.join('・') }}</p>
+                <p class="product-description">{{ tool.summary }}</p>
+                <div class="product-price">
+                  <span class="price">{{ tool.license }}</span>
+                  <a :href="tool.url" target="_blank" rel="noopener noreferrer" class="buy" :aria-label="`${tool.name} 介紹與下載`">介紹與下載</a>
+                </div>
+              </div>
+            </li>
+          </ul>
+          <p class="shelf-more"><a :href="PARTS_URL" target="_blank" rel="noopener noreferrer" class="btn">逛逛零件開發鋪</a></p>
+        </section>
+
         <template v-if="status === 'ok'">
+          <h2 v-if="tools.length" class="shelf-title">周邊商品</h2>
           <!-- 分類：掛在棚架下的小木牌 -->
           <div class="store-categories" role="group" aria-label="依分類篩選">
             <button
@@ -27,7 +72,7 @@
               <div class="product-image">
                 <img
                   v-if="mediaUrl(product.image_path) && !broken[product.id]"
-                  :src="mediaUrl(product.image_path)"
+                  :src="mediaUrl(product.image_path, 640)"
                   :alt="product.name"
                   loading="lazy"
                   @error="broken[product.id] = true"
@@ -48,6 +93,8 @@
           </ul>
           <p v-else class="nothing">這個分類目前沒有商品。</p>
         </template>
+
+        <p v-else-if="tools.length" class="goods-soon">{{ status === 'error' ? '周邊商品暫時讀不到，請稍後重新整理。' : '周邊商品準備中，有新品時會在這裡和告示板公告。' }}</p>
 
         <!-- 還沒開張：棚架下掛著告示，貨架上只有蓋著布的貨 -->
         <template v-else>
@@ -102,6 +149,7 @@
 <script>
 import ContentState from '../components/ContentState.vue'
 import { listProducts, mediaUrl, safeUrl } from '../services/content'
+import { PARTS_URL, listTools } from '../services/tools'
 import { withDefaults } from '../services/categories'
 
 // 原版的商品分類；商品有其他分類時自動補在後面
@@ -112,13 +160,21 @@ export default {
   components: { ContentState },
   data() {
     return {
+      PARTS_URL,
       products: [],
+      tools: [],
       status: 'loading',
       broken: {},
       selectedCategory: '全部'
     }
   },
   computed: {
+    lumina() {
+      return this.tools.find((t) => t.id === 'lumina-craft') || null
+    },
+    otherTools() {
+      return this.tools.filter((t) => t !== this.lumina)
+    },
     categories() {
       return withDefaults(DEFAULT_CATEGORIES, this.products.map((p) => p.category))
     },
@@ -137,8 +193,10 @@ export default {
     safeUrl,
     async load() {
       this.status = 'loading'
-      const r = await listProducts()
+      // 兩邊都到齊才換掉載入畫面，版面不會跳兩次
+      const [r, tools] = await Promise.all([listProducts(), listTools(import.meta.env.BASE_URL)])
       this.products = r.items
+      this.tools = tools
       this.status = r.status
     }
   }

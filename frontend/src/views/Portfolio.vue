@@ -70,7 +70,7 @@
           <div class="portfolio-image">
             <img
               v-if="work.image && !brokenWork[work.id]"
-              :src="work.image"
+              :src="work.thumb"
               :alt="work.title"
               :width="work.size[0]"
               :height="work.size[1]"
@@ -122,7 +122,7 @@
             <div class="work-image-section">
               <img
                 v-if="selectedWork.image"
-                :src="selectedWork.image"
+                :src="selectedWork.preview"
                 :alt="selectedWork.title"
                 @click="openLightbox(selectedWork.image, selectedWork.title)"
                 class="main-image"
@@ -157,7 +157,7 @@
                     >
                       <img
                         v-if="item.type === 'image'"
-                        :src="item.url"
+                        :src="item.thumb"
                         :alt="item.title || `${selectedWork.title} - 相關圖片`"
                         @click="openLightbox(item.url, item.title || `${selectedWork.title} - 相關圖片`)"
                         class="gallery-image"
@@ -252,7 +252,7 @@
         </button>
 
         <!-- 主圖片 -->
-        <img :src="lightbox.image" :alt="lightbox.title" class="lightbox-image" />
+        <FullImage :src="lightbox.image" :preview="smallOf(selectedWork, lightbox.image, 'preview')" :alt="lightbox.title" class="lightbox-image" />
 
         <!-- 右導航按鈕 -->
         <button
@@ -277,7 +277,7 @@
           <img
             v-for="(image, index) in lightbox.images"
             :key="index"
-            :src="image.url"
+            :src="smallOf(selectedWork, image.url, 'thumb')"
             :alt="image.title"
             @click="goToLightboxImage(index)"
             :class="['lightbox-thumbnail', lightbox.currentIndex === index ? 'active' : '']"
@@ -292,11 +292,12 @@
 import Masonry from "masonry-layout";
 import ContentState from "../components/ContentState.vue";
 import { listWorks, listPortfolioCategories } from "../services/content";
-import { toPortfolioWork, buildCategories, gradientFor } from "../services/portfolio";
+import FullImage from "../components/FullImage.vue";
+import { toPortfolioWork, buildCategories, gradientFor, smallOf } from "../services/portfolio";
 
 export default {
   name: "Portfolio",
-  components: { ContentState },
+  components: { ContentState, FullImage },
   data() {
     return {
       works: [],
@@ -370,6 +371,7 @@ export default {
     window.removeEventListener('resize', this.updateVisibleItems);
   },
   methods: {
+    smallOf,
     gradientFor,
     async fetchWorks() {
       this.status = "loading";

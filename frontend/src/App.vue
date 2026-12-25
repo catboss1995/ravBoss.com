@@ -124,6 +124,10 @@
         <router-link to="/store">公會市集</router-link>
         <router-link to="/about">工會資訊</router-link>
       </nav>
+      <nav class="footer-nav footer-sites" aria-label="貓大的其他網站">
+        <a :href="LUMINA_URL" target="_blank" rel="noopener noreferrer">靈光閣 Lumina Craft</a>
+        <a :href="PARTS_URL" target="_blank" rel="noopener noreferrer">貓大的零件開發鋪</a>
+      </nav>
       <p class="footer-copy">© 2025–{{ new Date().getFullYear() }} RavBoss｜鴉行會版權所有</p>
     </footer>
   </div>
@@ -136,11 +140,14 @@ import FooterSky from './components/FooterSky.vue';
 import SceneBackdrop from './components/SceneBackdrop.vue';
 import { installSparks } from './motion/sparks';
 import { motionAllowed } from './motion/env';
+import { LUMINA_URL, PARTS_URL } from './services/tools';
 export default {
   name: "App",
   components: { EmberField, FooterSky, SceneBackdrop },
   data() {
     return {
+      LUMINA_URL,
+      PARTS_URL,
       mobileMenuOpen: false,
       slash: 0,
       navigated: false // 第一次載入不做換頁淡入

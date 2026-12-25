@@ -63,41 +63,17 @@
       <ol>
         <li v-for="step in steps" :key="step">{{ step }}</li>
       </ol>
-      <p class="muted">修改次數：2 次免費修改，範圍僅限換色、細節修改，不接受整體構圖重畫。</p>
+      <p class="muted">修改次數：{{ FREE_REVISIONS }} 次免費小改（換色、細節修改），草稿階段可大改 1 次，費用另外報價；完稿後不接受大改。</p>
     </section>
 
     <section class="license">
       <h2>使用授權條款</h2>
       <div class="license-grid">
-        <div class="paper note is-yes">
+        <div v-for="g in LICENSE" :key="g.title" :class="['paper note', g.tone]">
           <span class="nail" aria-hidden="true"></span>
-          <h3><i class="fas fa-check" aria-hidden="true"></i>可以使用的範圍</h3>
+          <h3><i :class="['fas', g.icon]" aria-hidden="true"></i>{{ g.title }}</h3>
           <ul>
-            <li>個人收藏、公開於社群平台</li>
-            <li>實況直播、影片、遊戲使用</li>
-            <li>不改作原圖的狀態下可裁切排版加工使用</li>
-            <li>完稿的角色及服裝/武器設計作品，委託人可委任第三方繪師或給粉絲衍生創作</li>
-          </ul>
-        </div>
-        <div class="paper note is-no">
-          <span class="nail" aria-hidden="true"></span>
-          <h3><i class="fas fa-times" aria-hidden="true"></i>不可以的使用方式</h3>
-          <ul>
-            <li>不可任意自行改造作品（例如2P角色或改特徵變成新的角色）</li>
-            <li>不可將檔案轉賣他人</li>
-            <li>不可做委託時約定以外的用途</li>
-            <li>印刷、募資、展場、商品使用等大量廣告用途需另詢價格</li>
-          </ul>
-        </div>
-        <div class="paper note">
-          <span class="nail" aria-hidden="true"></span>
-          <h3><i class="fas fa-exclamation-triangle" aria-hidden="true"></i>重要提醒</h3>
-          <ul>
-            <li>繪圖及設計著作人格權為繪者</li>
-            <li>公開貼文時需標註繪者名</li>
-            <li>張貼未完稿圖必須雙方同意</li>
-            <li>繪者會縮小委託圖解析度公開於社群平台和作品集</li>
-            <li>繪者不會將委託檔案轉賣或轉讓他人使用</li>
+            <li v-for="item in g.items" :key="item">{{ item }}</li>
           </ul>
         </div>
       </div>
@@ -111,13 +87,14 @@ import TarotArt from '../components/TarotArt.vue'
 import vFoil from '../motion/foil'
 import { ROMAN } from '../services/roman'
 import { computed, onMounted, ref } from 'vue'
+import { DEPOSIT, FREE_REVISIONS, LICENSE } from '../services/commissionTerms'
 import ContentState from '../components/ContentState.vue'
 import { getCommission, formatPriceRange, safeUrl } from '../services/content'
 
 const status = ref('loading')
 const settings = ref(null)
 const prices = ref([])
-const steps = ['填寫表單', '報價確認', '安排約定日期', '繳交草稿', '確認收訂金 50%', '確認完稿', '收尾款', '雲端交檔']
+const steps = ['填寫表單', '報價確認', '安排約定日期', '繳交草稿', `確認收訂金 ${DEPOSIT}`, '確認完稿', '收尾款', '雲端交檔']
 
 async function load() {
   status.value = 'loading'

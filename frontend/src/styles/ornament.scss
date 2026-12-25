@@ -111,7 +111,7 @@
 
 // 圖片從網點長出來（motion/halftone.js）
 .dots-wait { opacity: 0; }
-.dots-in { animation: halftone 1.3s cubic-bezier(.3, .1, .4, 1) backwards; }
+.dots-in { animation: halftone .7s cubic-bezier(.3, .1, .4, 1) backwards; }
 @keyframes halftone {
   from { --dot: 0%; }
   to { --dot: 100%; }
