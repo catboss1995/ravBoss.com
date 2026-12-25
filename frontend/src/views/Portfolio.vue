@@ -41,6 +41,7 @@
               :src="categoryImage(category)"
               :alt="category.name"
               class="category-img"
+              decoding="async"
               @error="handleCategoryImageError(category)"
             />
             <div v-else class="category-img category-fallback" :style="{ background: gradientFor(category.name) }"></div>

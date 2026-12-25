@@ -1,15 +1,18 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
-import About from '../views/About.vue'
-import Portfolio from '../views/Portfolio.vue'
-import Commission from '../views/Commission.vue'
-import Board from '../views/Board.vue'
-import Store from '../views/Store.vue'
-import Links from '../views/Links.vue'
-import WorkDetail from '../views/WorkDetail.vue'
-import Terms from '../views/Terms.vue'
-import News from '../views/News.vue'
-import NotFound from '../views/NotFound.vue'
+import { metaFor, setPageMeta } from '../seo'
+
+// 首頁直接打包，其他頁面切換到時才下載
+const About = () => import('../views/About.vue')
+const Portfolio = () => import('../views/Portfolio.vue')
+const Commission = () => import('../views/Commission.vue')
+const Board = () => import('../views/Board.vue')
+const Store = () => import('../views/Store.vue')
+const Links = () => import('../views/Links.vue')
+const WorkDetail = () => import('../views/WorkDetail.vue')
+const Terms = () => import('../views/Terms.vue')
+const News = () => import('../views/News.vue')
+const NotFound = () => import('../views/NotFound.vue')
 
 // 後台另外打包，訪客不會下載到
 const AdminView = () => import('../views/admin/AdminView.vue')
@@ -39,6 +42,11 @@ const router = createRouter({
   scrollBehavior(to, from, saved) {
     return saved || { top: 0 }
   }
+})
+
+router.afterEach((to) => {
+  // 作品頁載入完會再換成作品名稱；後台自己設標題
+  if (!to.meta.admin) setPageMeta(metaFor(to.name))
 })
 
 export default router

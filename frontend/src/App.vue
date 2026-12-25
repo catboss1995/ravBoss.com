@@ -8,11 +8,12 @@
     <nav v-if="!$route.meta.admin" class="navbar">
       <div class="nav-container">
         <!-- 漢堡選單按鈕 (僅在移動設備顯示) -->
-        <div class="hamburger-menu" :class="{ 'active': mobileMenuOpen }" @click="toggleMobileMenu">
+        <button type="button" class="hamburger-menu" :class="{ 'active': mobileMenuOpen }"
+          :aria-expanded="mobileMenuOpen" :aria-label="mobileMenuOpen ? '關閉選單' : '開啟選單'" @click="toggleMobileMenu">
           <span></span>
           <span></span>
           <span></span>
-        </div>
+        </button>
 
         <!-- 手機版標頭品牌（桌面隱藏） -->
         <router-link to="/" class="mobile-brand" @click="closeMobileMenu">
@@ -88,10 +89,18 @@
     </nav>
 
     <main class="main-content">
-      <router-view />
+      <router-view v-slot="{ Component }">
+        <transition :name="navigated ? 'page' : 'none'" :css="navigated" mode="out-in">
+          <component :is="Component" />
+        </transition>
+      </router-view>
     </main>
 
+    <!-- 換頁時的劍光 -->
+    <span v-if="slash" :key="slash" class="route-slash" aria-hidden="true" @animationend="slash = 0"></span>
+
     <footer v-if="!$route.meta.admin" class="footer">
+      <EmberField :count="34" />
       <img class="footer-logo" src="./assets/LOGO-s.png" alt="" aria-hidden="true" />
       <p class="footer-name">RavBoss</p>
       <p class="footer-tagline">鴉行會・記錄每一個冒險瞬間與創作故事</p>
@@ -103,19 +112,31 @@
         <router-link to="/store">公會市集</router-link>
         <router-link to="/about">工會資訊</router-link>
       </nav>
-      <p class="footer-copy">© 2025 RavBoss.com | 鴉行會版權所有</p>
+      <p class="footer-copy">© 2025–{{ new Date().getFullYear() }} RavBoss｜鴉行會版權所有</p>
     </footer>
   </div>
 </template>
 
 <script>
 import VanillaTilt from 'vanilla-tilt';
+import EmberField from './components/EmberField.vue';
+import { installSparks } from './motion/sparks';
+import { motionAllowed } from './motion/env';
 export default {
   name: "App",
+  components: { EmberField },
   data() {
     return {
-      mobileMenuOpen: false
+      mobileMenuOpen: false,
+      slash: 0,
+      navigated: false // 第一次載入不做換頁淡入
     };
+  },
+  watch: {
+    "$route.name"(to, from) {
+      if (from) this.navigated = true;
+      if (from && !this.$route.meta.admin && motionAllowed()) this.slash = Date.now();
+    }
   },
   mounted() {
     // 使用 nextTick 確保 DOM 已渲染
@@ -124,10 +145,12 @@ export default {
     });
     
     window.addEventListener('resize', this.handleResize);
+    this.removeSparks = installSparks();
   },
   
   beforeUnmount() {
     window.removeEventListener('resize', this.handleResize);
+    if (this.removeSparks) this.removeSparks();
   },
   
   methods: {

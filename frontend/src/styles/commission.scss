@@ -21,12 +21,12 @@
   text-align: center;
   margin-bottom: 40px;
   padding-bottom: 25px;
-  border-bottom: 3px solid #444444;
+  border-bottom: 2px solid var(--brass);
 }
 
 .header h1 {
   padding: 1rem;
-  color: #444444;
+  color: var(--ink);
   margin: 0;
   font-size: 2em;
   font-weight: 700;
@@ -34,7 +34,7 @@
 }
 
 .header h1 i {
-  color: #444444;
+  color: var(--ink);
   margin-right: 15px;
 }
 
@@ -47,14 +47,14 @@
 .section {
   margin-bottom: 35px;
   padding: 25px;
-  border-left: 4px solid #444444;
-  background: #f8f9ff;
+  border-left: 4px solid var(--brass);
+  background: #faf6ee;
   border-radius: 0 10px 10px 0;
   box-shadow: 0 3px 10px rgba(0,0,0,0.05);
 }
 
 .section h2 {
-  color: #444444;
+  color: var(--ink);
   margin-top: 0;
   margin-bottom: 20px;
   font-size: 1.5em;
@@ -64,7 +64,7 @@
 }
 
 .section h2 i {
-  color: #444444;
+  color: var(--ink);
   margin-right: 12px;
   width: 24px;
   font-size: 1.1em;
@@ -93,7 +93,7 @@ label {
 }
 
 .required {
-  color: #444444;
+  color: var(--ink);
   margin-left: 4px;
 }
 
@@ -116,8 +116,8 @@ textarea {
 
 input:focus, select:focus, textarea:focus {
   outline: none;
-  border-color: #444444;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(168, 131, 74, 0.2);
 }
 
 .checkbox-group, .radio-group {
@@ -141,8 +141,8 @@ input:focus, select:focus, textarea:focus {
   transition: all 0.2s;
   
   &:hover {
-    background: #f0f2ff;
-    border-color: #444444;
+    background: #f7efe0;
+    border-color: var(--ink);
   }
 }
 
@@ -152,32 +152,32 @@ input:focus, select:focus, textarea:focus {
 }
 
 .price-info {
-  background: #e8f4fd;
+  background: #f6eddc;
   padding: 18px;
   border-radius: 10px;
   margin: 20px 0;
-  border-left: 4px solid #444444;
+  border-left: 4px solid var(--brass);
 }
 
 .price-info h4 {
   margin: 0 0 12px 0;
-  color: #444444;
+  color: var(--ink);
   display: flex;
   align-items: center;
   font-size: 1.1em;
 }
 
 .price-info h4 i {
-  color: #444444;
+  color: var(--ink);
   margin-right: 10px;
 }
 
 .workflow-info {
-  background: #ffe595;
+  background: #f3e3bd;
   padding: 18px;
   border-radius: 10px;
   margin: 20px 0;
-  border-left: 4px solid #444444;
+  border-left: 4px solid var(--brass);
 }
 
 .workflow-info h4 {
@@ -189,12 +189,12 @@ input:focus, select:focus, textarea:focus {
 }
 
 .workflow-info h4 i {
-  color: #444444;
+  color: var(--ink);
   margin-right: 10px;
 }
 
 .submit-btn {
-  background: linear-gradient(135deg, #ffaf02 0%, #ff9810 100%);
+  background: linear-gradient(135deg, #d9b878 0%, #b98f4f 100%);
   color: black;
   padding: 16px 45px;
   border: none;
@@ -205,11 +205,11 @@ input:focus, select:focus, textarea:focus {
   display: block;
   margin: 40px auto 0;
   transition: all 0.3s;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 4px 15px rgba(168, 131, 74, 0.4);
   
   &:hover:not(:disabled) {
     transform: translateY(-3px);
-    box-shadow: 0 7px 20px rgba(102, 126, 234, 0.5);
+    box-shadow: 0 7px 20px rgba(168, 131, 74, 0.5);
   }
   
   &:active:not(:disabled) {
@@ -227,11 +227,11 @@ input:focus, select:focus, textarea:focus {
 }
 
 .terms {
-  background: #ffe595;
+  background: #f3e3bd;
   padding: 20px;
   border-radius: 10px;
   margin: 25px 0;
-  border-left: 4px solid #ffe595;
+  border-left: 4px solid #f3e3bd;
 }
 
 .terms h3 {
@@ -243,7 +243,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .terms h3 i {
-  color: #ffe595;
+  color: #f3e3bd;
   margin-right: 10px;
 }
 
@@ -253,7 +253,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .copyright-section {
-  background: #ffe595;
+  background: #f3e3bd;
   padding: 25px;
   border-radius: 10px;
   margin: 25px 0;
@@ -298,16 +298,16 @@ input:focus, select:focus, textarea:focus {
 }
 
 .file-upload {
-  border: 2px dashed #ffe595;
+  border: 2px dashed #f3e3bd;
   padding: 25px;
   text-align: center;
   border-radius: 10px;
-  background: #f8f9ff;
+  background: #faf6ee;
   cursor: pointer;
   transition: all 0.3s;
   
   &:hover {
-    background: #eef1ff;
+    background: #f4ead6;
     border-color: #f1a603;
   }
 }
@@ -324,7 +324,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .timeline-section {
-  background: #ffe595;
+  background: #f3e3bd;
   padding: 18px;
   border-radius: 10px;
   margin: 20px 0;

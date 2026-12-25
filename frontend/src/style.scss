@@ -331,3 +331,93 @@ img {
     display: block;
   }
 }
+
+/* 內文連結（按鈕與導覽另有樣式） */
+.page-container p a:not([class]),
+.page-container li a:not([class]) {
+  color: #7d5c28;
+  text-underline-offset: .2em;
+}
+
+/* ---------- 鐵匠鋪動態 ---------- */
+/* 點擊火花（motion/sparks.js） */
+.spark-layer {
+  position: fixed;
+  z-index: 3000;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 標題下的劍：從劍柄往劍尖出鞘 */
+h1.page-title::after,
+.page-container > h1.page-title::after {
+  content: "";
+  display: block;
+  width: 240px;
+  max-width: 70%;
+  height: 22px;
+  margin: .9rem auto 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 24'%3E%3Cg fill='%23a8834a'%3E%3Ccircle cx='7' cy='12' r='5'/%3E%3Crect x='12' y='9.5' width='30' height='5' rx='2' fill='%234a3120'/%3E%3Cpath d='M42 2h6v20h-6z'/%3E%3C/g%3E%3Cpath d='M48 8h190l20 4H48z' fill='%23b9b4ac'/%3E%3Cpath d='M48 12h210l-20 4H48z' fill='%236f6a64'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* 換頁劍光 */
+.route-slash {
+  position: fixed;
+  z-index: 2000;
+  top: 50%;
+  left: -20vw;
+  width: 140vw;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #ffb45e 35%, #fff 50%, #ffb45e 65%, transparent);
+  box-shadow: 0 0 18px 3px rgba(255, 160, 70, .65);
+  opacity: 0;
+}
+
+/* 捲動浮現（motion/reveal.js） */
+.will-reveal { opacity: 0; translate: 0 34px; }
+.will-reveal.is-revealed {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity .7s ease var(--reveal-delay, 0ms), translate .7s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms),
+    transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  h1.page-title::after { animation: unsheathe .9s cubic-bezier(.2, .8, .2, 1) .15s both; }
+  .route-slash { animation: route-slash .5s ease-out forwards; }
+
+  .page-enter-active { transition: opacity .28s ease, transform .28s ease; }
+  .page-leave-active { transition: opacity .12s ease; }
+  .page-enter-from { opacity: 0; transform: translateY(10px); }
+  .page-leave-to { opacity: 0; }
+
+  /* 按鈕滑過像燒紅的鐵：一道熱光掃過 */
+  .btn {
+    background-image: linear-gradient(100deg, transparent 35%, rgba(255, 178, 84, .75) 50%, transparent 65%);
+    background-repeat: no-repeat;
+    background-position: 180% 0;
+    background-size: 220% 100%;
+  }
+  .btn:hover:not(:disabled) { animation: hot-iron .75s ease-out; }
+}
+
+@keyframes unsheathe {
+  from { clip-path: inset(0 82% 0 0); transform: translateX(-14px); opacity: 0; }
+  30% { opacity: 1; }
+  to { clip-path: inset(0); transform: none; opacity: 1; }
+}
+
+@keyframes route-slash {
+  0% { opacity: 0; transform: rotate(-14deg) scaleX(0); transform-origin: left; }
+  35% { opacity: 1; }
+  60% { opacity: 1; transform: rotate(-14deg) scaleX(1); transform-origin: left; }
+  100% { opacity: 0; transform: rotate(-14deg) scaleX(1) scaleY(.2); }
+}
+
+@keyframes hot-iron {
+  from { background-position: 180% 0; }
+  to { background-position: -80% 0; }
+}

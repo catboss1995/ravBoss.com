@@ -209,6 +209,7 @@
 import ContentState from '../components/ContentState.vue'
 import { getWork, listWorks } from '../services/content'
 import { toPortfolioWork } from '../services/portfolio'
+import { setPageMeta } from '../seo'
 
 export default {
   name: 'WorkDetail',
@@ -285,7 +286,9 @@ export default {
       if (list && list.status === 'ok') this.works = list.items.map((w) => ({ id: w.id, title: w.title }))
       this.work = r.item ? toPortfolioWork(r.item) : null
       this.status = r.status
-      if (this.work) document.title = `${this.work.title}｜RavBoss.com`
+      if (this.work) {
+        setPageMeta({ title: this.work.title, description: this.work.description })
+      }
     },
     goBack() {
       this.$router.push('/portfolio')

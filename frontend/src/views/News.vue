@@ -235,7 +235,7 @@
 import ContentState from '../components/ContentState.vue'
 import { listPosts, mediaUrl, formatDate, paragraphs } from '../services/content'
 import { withDefaults } from '../services/categories'
-import authorAvatar from '../assets/me.png'
+import authorAvatar from '../assets/me-sm.webp'
 
 // 原版的分類頁籤（對應 news.scss 的 category-adventure／news／guide 顏色）
 const CATEGORY_CLASSES = { 冒險故事: 'category-adventure', 最新消息: 'category-news', 攻略指南: 'category-guide' }
