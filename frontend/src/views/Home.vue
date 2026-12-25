@@ -12,7 +12,7 @@
       <div v-reveal="0" class="card ornate">
         <span class="card-icon" aria-hidden="true"><i class="fas fa-store"></i></span>
         <h3 class="card-title">公會市集</h3>
-        <p>探索各種珍稀物品和裝備，尋找你需要的冒險道具。</p>
+        <p>貓大親手打造的工具：靈光閣委託工作室與瀏覽器擴充，免費下載。</p>
         <router-link to="/store" class="btn">進入市集</router-link>
       </div>
 
@@ -38,7 +38,7 @@
         <li v-for="(work, i) in featured" :key="work.id" v-reveal="i % 3">
           <router-link :to="`/work/${work.id}`" v-foil class="featured-item ornate tarot">
             <span class="tarot-no" aria-hidden="true">{{ ROMAN[i] }}</span>
-            <img v-if="mediaUrl(work.image_path)" v-halftone :src="mediaUrl(work.image_path)" :alt="work.title" loading="lazy" />
+            <img v-if="mediaUrl(work.image_path)" v-halftone :src="mediaUrl(work.image_path, 640)" :alt="work.title" loading="lazy" />
             <span class="tarot-name">{{ work.title }}</span>
           </router-link>
         </li>

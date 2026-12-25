@@ -46,7 +46,7 @@ export function toPortfolioWork(row) {
     .map((g) =>
       g && g.type === 'youtube'
         ? { type: 'youtube', title: g.title || '', embed: youtubeEmbedUrl(g.url) }
-        : { type: 'image', title: (g && g.title) || '', url: mediaUrl(g && g.url) }
+        : { type: 'image', title: (g && g.title) || '', url: mediaUrl(g && g.url), thumb: mediaUrl(g && g.url, 640), preview: mediaUrl(g && g.url, 1400) }
     )
     .filter((g) => g.embed || g.url)
   return {
@@ -55,6 +55,8 @@ export function toPortfolioWork(row) {
     category: row.category || '',
     description: row.description || '',
     image: mediaUrl(row.image_path),
+    thumb: mediaUrl(row.image_path, 640),
+    preview: mediaUrl(row.image_path, 1400),
     size: sizes[row.image_path] || [],
     gallery,
     tags: row.tags || [],
@@ -68,19 +70,25 @@ export function toPortfolioWork(row) {
   }
 }
 
+// 放大檢視用：同一張圖的小圖（kind 是 thumb 或 preview）
+export function smallOf(work, url, kind) {
+  const hit = work && [{ url: work.image, thumb: work.thumb, preview: work.preview }, ...(work.gallery || [])].find((g) => g.url === url)
+  return (hit && hit[kind]) || url
+}
+
 // rows：後台「相簿分類」的資料（null = 讀不到，用預設）。作品裡出現、但分類表沒有的分類補在最後。
 export function buildCategories(rows, works = []) {
   const source = Array.isArray(rows) && rows.length ? rows : DEFAULT_CATEGORIES
   const list = source.map((r) => ({
     name: r.name,
-    image: mediaUrl(r.image_path) || (r.name === '全部' ? allCategoryImg : null),
+    image: mediaUrl(r.image_path, 640) || (r.name === '全部' ? allCategoryImg : null),
     fallback: r.name === '全部' ? allCategoryImg : null
   }))
   if (!list.some((c) => c.name === '全部')) list.unshift({ name: '全部', image: allCategoryImg, fallback: allCategoryImg })
   for (const w of works) {
     if (w.category && !list.some((c) => c.name === w.category)) {
       const cover = works.find((x) => x.category === w.category && x.image)
-      list.push({ name: w.category, image: cover ? cover.image : null, fallback: null })
+      list.push({ name: w.category, image: cover ? cover.thumb || cover.image : null, fallback: null })
     }
   }
   return list

@@ -59,7 +59,7 @@
               @click="openPost(featuredPost)"
               @keydown.enter="openPost(featuredPost)"
             >
-              <img v-if="coverOf(featuredPost)" :src="coverOf(featuredPost)" alt="精選文章封面" class="featured-image">
+              <img v-if="coverOf(featuredPost)" :src="coverOf(featuredPost, 1400)" alt="精選文章封面" class="featured-image">
               <p class="entry-meta">
                 <span class="featured-mark">精選</span>
                 <time :datetime="featuredPost.published_at">{{ formatDate(featuredPost.published_at) }}</time>
@@ -116,7 +116,7 @@
       <div class="post-modal-content paper">
         <button type="button" @click="closePost" class="close-btn" aria-label="關閉">×</button>
 
-        <img v-if="coverOf(selectedPost)" :src="coverOf(selectedPost)" alt="文章封面" class="modal-image">
+        <img v-if="coverOf(selectedPost)" :src="coverOf(selectedPost, 1400)" alt="文章封面" class="modal-image">
 
         <div class="modal-header">
           <span v-if="selectedPost.category" class="post-category" :class="categoryClass(selectedPost.category)">
@@ -262,8 +262,8 @@ export default {
       this.posts = r.items
       this.status = r.status
     },
-    coverOf(post) {
-      return mediaUrl(post.cover_path)
+    coverOf(post, width = 640) {
+      return mediaUrl(post.cover_path, width)
     },
     countOf(category) {
       return this.posts.filter((p) => p.category === category).length

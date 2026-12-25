@@ -46,12 +46,12 @@
               <li>
                 <i class="fas fa-file-alt" aria-hidden="true"></i>
                 <strong>確認草稿</strong>
-                <span><span class="highlight">修改次數</span><br> 接受3次小改<br> 1次大改</span>
+                <span><span class="highlight">修改次數</span><br> {{ FREE_REVISIONS }}次免費小改<br> 1次大改（另外報價）</span>
               </li>
               <li>
                 <i class="fas fa-money-bill" aria-hidden="true"></i>
                 <strong>繳交訂金</strong>
-                <span><span class="highlight">3千元以下收全款<br>以上收65%訂金</span><br> <span class="link">收款方法?</span></span>
+                <span><span class="highlight">3千元以下收全款<br>以上收{{ DEPOSIT }}訂金</span><br> <span class="link">收款方法?</span></span>
               </li>
               <li>
                 <i class="fas fa-palette" aria-hidden="true"></i>
@@ -92,7 +92,7 @@
               <ul>
                 <li>冒險者提交鍛造需求和設計要求</li>
                 <li>鐵匠評估材料成本並提供報價</li>
-                <li>冒險者確認訂單並支付訂金（超過3千通常為總金額的65%）</li>
+                <li>冒險者確認訂單並支付訂金（超過3千通常為總金額的{{ DEPOSIT }}）</li>
                 <li>開始鍛造並定期回報進度</li>
                 <li>完成道具並交付，冒險者支付尾款</li>
               </ul>
@@ -100,24 +100,26 @@
             <section id="payment" class="clause">
               <h2><Initial :text="'付款條件'" :red="false" /></h2>
               <p>
-                委託確認後需支付65%訂金，剩餘款項於作品完成交付時支付。
+                委託確認後需支付{{ DEPOSIT }}訂金，剩餘款項於作品完成交付時支付。
                 我們接受銀行轉帳、PayPal等付款方式。逾期付款可能影響交付時程。
               </p>
             </section>
             <section id="modification" class="clause">
               <h2><Initial :text="'修改政策'" :red="true" /></h2>
               <p>
-                每個委託項目包含最多3次免費修改機會。
+                每個委託項目包含最多{{ FREE_REVISIONS }}次免費小改（換色、細節修改）。
                 超出免費修改次數的調整將收取額外費用。
-                重大修改（如風格變更、重新繪製等）將重新評估報價。
+                重大修改（如風格變更、重新繪製等）限草稿階段1次，費用另外報價；完稿後不接受大改。
               </p>
             </section>
             <section id="copyright" class="clause">
               <h2><Initial :text="'著作權與使用權'" :red="false" /></h2>
-              <p>
-                完成的作品著作權歸客戶所有，客戶享有商業使用權。
-                創作者保留作品的署名權和展示權，可將作品用於作品集展示。
-              </p>
+              <template v-for="g in LICENSE" :key="g.title">
+                <h3>{{ g.title }}</h3>
+                <ul>
+                  <li v-for="item in g.items" :key="item">{{ item }}</li>
+                </ul>
+              </template>
             </section>
             <section id="delivery" class="clause">
               <h2><Initial :text="'交付與驗收'" :red="true" /></h2>
@@ -150,7 +152,7 @@
 
           <footer class="scroll-foot">
             <div>
-              <p><strong>本條款最後更新日期：2025年9月25日</strong></p>
+              <p><strong>本條款最後更新日期：2026年12月26日</strong></p>
               <p>RavBoss 保留隨時修改本條款的權利，修改後的條款將在網站上公佈。</p>
             </div>
           </footer>
@@ -172,6 +174,7 @@
 <script>
 import Initial from '../components/Initial.vue'
 import WaxSeal from '../components/WaxSeal.vue'
+import { DEPOSIT, FREE_REVISIONS, LICENSE } from '../services/commissionTerms'
 
 const sections = [
   { id: 'workflow', icon: 'fa-tasks', label: '委託流程' },
@@ -190,7 +193,7 @@ export default {
   name: 'Terms',
   components: { Initial, WaxSeal },
   data() {
-    return { sections, current: 'workflow' }
+    return { sections, current: 'workflow', DEPOSIT, FREE_REVISIONS, LICENSE }
   },
   mounted() {
     window.addEventListener('scroll', this.onScroll, { passive: true })

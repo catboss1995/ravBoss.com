@@ -5,11 +5,13 @@
 // 4. sitemap.xml（含作品圖與更新日期；還沒有內容的頁面不列）
 // 每頁都帶真實內容與結構化資料，見 scripts/prerender.mjs
 // 5. site-icons.json：沒有頭像的夥伴，讀對方網頁宣告的圖示網址（讀不到就略過，瀏覽器會再試預設位置）
+// 6. tools.json：零件鋪軟體清單的備份
 import { mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadEnv } from 'vite'
 import { SITE_URL, metaFor, fullTitle } from '../frontend/src/seo.js'
 import { esc, bodies, navHtml, pageLd, staticPages, workBody, workLd } from './prerender.mjs'
+import { fetchTools } from '../frontend/src/services/tools.js'
 import { ownSites, pickIcon } from '../frontend/src/services/siteIcon.js'
 
 const dist = 'dist'
@@ -43,7 +45,16 @@ function preloads(name) {
     })
 }
 
-function render({ title, description, path, image, imageAlt, noindex, body, ld }) {
+// 作品頁的主圖（和 WorkDetail.vue 用同一張縮圖）跟網頁同時開始下載
+const thumbs = JSON.parse(readFileSync('frontend/src/services/thumbs.json', 'utf8'))
+function heroOf(path, original) {
+  if (!path || !original) return null
+  const publicBase = (template.match(/src="([^"]*)assets\/index-/) || [, '/'])[1]
+  if ((thumbs[path] || []).includes(1400)) return `${publicBase}thumbs/${path.replace(/\//g, '__').replace(/\.\w+$/, '')}-1400.webp`
+  return /_s\.\w+$/.test(path) ? original.replace(/\.\w+$/, '.1400.webp') : original
+}
+
+function render({ title, description, path, image, imageAlt, noindex, body, ld, hero }) {
   const url = SITE_URL + path
   let html = template
   html = replaceOnce(html, /(<title>)[^<]*(<\/title>)/, fullTitle(title))
@@ -60,6 +71,7 @@ function render({ title, description, path, image, imageAlt, noindex, body, ld }
   // 提早連到資料庫，內容少等一趟連線
   if (base) html = html.replace('</head>', () => `    <link rel="preconnect" href="${esc(new URL(base).origin)}" crossorigin>\n</head>`)
   const early = preloads(path.split('/')[0])
+  if (hero) early.push(`<link rel="preload" as="image" fetchpriority="high" href="${esc(hero)}">`)
   if (early.length) html = html.replace('</head>', () => `    ${early.join('\n    ')}\n</head>`)
   if (ld) html = html.replace('</head>', () => `    ${ld}\n</head>`)
   // 內容先收起來，避免 Vue 啟動前閃一下；關掉 JavaScript 時會直接顯示
@@ -108,20 +120,24 @@ async function siteIcons(partners) {
   return icons
 }
 
-const [works, partners, announcements, posts, products, prices, pages] = await Promise.all([
+const [works, partners, announcements, posts, products, prices, tools, pages] = await Promise.all([
   published('works'),
   published('partners'),
   published('announcements', 'published_at.desc'),
   published('posts', 'published_at.desc'),
   published('products'),
   published('commission_prices'),
+  fetchTools().catch((e) => {
+    console.warn(`spa-fallback: 讀不到零件鋪，略過（${e.message}）`)
+    return []
+  }),
   staticPages({ about: 'About', terms: 'Terms', commission: 'Commission' }).catch((e) => {
     console.warn(`spa-fallback: 頁面內容預先輸出失敗，改用簡短描述（${e.message}）`)
     return {}
   })
 ])
 for (const w of works) w.image = mediaUrl(w.image_path)
-const data = { works, partners, announcements, posts, products, prices }
+const data = { works, partners, announcements, posts, products, prices, tools }
 const body = bodies(data, pages)
 
 const routes = ['about', 'portfolio', 'commission', 'board', 'store', 'links', 'terms', 'news']
@@ -131,9 +147,11 @@ writePage('admin', render({ ...metaFor('home'), title: '內容管理', path: 'ad
 for (const w of works) {
   const id = Number(w.id)
   const description = (w.description || '').replace(/\s+/g, ' ').trim().slice(0, 150) || metaFor('portfolio').description
-  writePage(`work/${id}`, render({ title: w.title, description, path: `work/${id}/`, image: w.image, body: workBody(w), ld: workLd(w, pages) }))
+  writePage(`work/${id}`, render({ title: w.title, description, path: `work/${id}/`, image: w.image, hero: heroOf(w.image_path, w.image), body: workBody(w), ld: workLd(w, pages) }))
 }
 
+// 零件鋪連不上時，公會市集改用這份
+writeFileSync(join(dist, 'tools.json'), JSON.stringify(tools))
 writeFileSync(join(dist, 'site-icons.json'), JSON.stringify(await siteIcons(partners)))
 
 // 未知網址：不收錄，也不要宣稱自己是首頁
@@ -143,7 +161,7 @@ writeFileSync(
 )
 writePage('', render({ ...metaFor('home'), path: '', body: body.home, ld: pageLd('home', data, pages) }))
 
-const empty = { board: announcements, store: products, news: posts }
+const empty = { board: announcements, store: [...products, ...tools.map((t) => ({ updated_at: t.updated }))], news: posts }
 const day = (rows) => rows.map((r) => r.updated_at).filter(Boolean).sort().pop()?.slice(0, 10)
 const entries = [
   { path: '', lastmod: day([...works, ...announcements]) },

@@ -430,6 +430,8 @@ $breakpoint-small: 480px;
     letter-spacing: .08em;
   }
 
+  .footer-sites { margin-top: -1rem; a { color: var(--brass-light); } }
+
   .footer-nav {
     display: flex;
     flex-wrap: wrap;

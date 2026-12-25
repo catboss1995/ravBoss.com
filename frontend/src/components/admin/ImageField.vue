@@ -34,7 +34,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'uploaded'])
 const uploading = ref(false)
 const error = ref('')
-const preview = computed(() => mediaUrl(props.modelValue))
+const preview = computed(() => mediaUrl(props.modelValue, 640))
 
 async function onFile(e) {
   const file = e.target.files?.[0]

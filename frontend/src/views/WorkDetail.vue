@@ -30,7 +30,7 @@
         <div class="work-image">
           <img
             v-if="work.image && !mainBroken"
-            :src="work.image"
+            :src="work.preview"
             :alt="work.title"
             :width="work.size[0]"
             :height="work.size[1]"
@@ -100,7 +100,7 @@
                 <!-- 一般圖片 -->
                 <img
                   v-else
-                  :src="item.url"
+                  :src="item.thumb"
                   :alt="item.title || `圖片 ${index + 1}`"
                   @click="openLightbox(item.url, item.title || `圖片 ${index + 1}`)"
                   class="gallery-image"
@@ -170,7 +170,7 @@
         </button>
 
         <!-- 主圖片 -->
-        <img :src="lightbox.image" :alt="lightbox.title" class="lightbox-image" />
+        <FullImage :src="lightbox.image" :preview="smallOf(work, lightbox.image, 'preview')" :alt="lightbox.title" class="lightbox-image" />
 
         <!-- 右導航按鈕 -->
         <button
@@ -196,7 +196,7 @@
           <img
             v-for="(img, index) in lightbox.images"
             :key="index"
-            :src="img.url"
+            :src="smallOf(work, img.url, 'thumb')"
             :alt="img.title"
             @click="goToLightboxImage(index)"
             :class="{ active: index === lightbox.currentIndex }"
@@ -211,12 +211,13 @@
 <script>
 import ContentState from '../components/ContentState.vue'
 import { getWork, listWorks } from '../services/content'
-import { toPortfolioWork } from '../services/portfolio'
+import FullImage from '../components/FullImage.vue'
+import { toPortfolioWork, smallOf } from '../services/portfolio'
 import { setPageMeta } from '../seo'
 
 export default {
   name: 'WorkDetail',
-  components: { ContentState },
+  components: { ContentState, FullImage },
   data() {
     return {
       work: null,
@@ -275,6 +276,7 @@ export default {
     window.removeEventListener('resize', this.updateVisibleItems)
   },
   methods: {
+    smallOf,
     async load() {
       this.status = 'loading'
       this.mainBroken = false

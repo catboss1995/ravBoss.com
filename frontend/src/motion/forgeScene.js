@@ -1234,11 +1234,12 @@ export async function createForgeScene({ section, stage, canvas }) {
     stage.removeEventListener('pointerleave', onLeave)
     scene.traverse((o) => {
       if (o.geometry) o.geometry.dispose()
-      if (o.material) {
-        if (o.isInstancedMesh) o.dispose()
-        for (const u of Object.values(o.material.uniforms || {})) if (u.value && u.value.isTexture) u.value.dispose()
-        for (const k of ['map', 'emissiveMap', 'roughnessMap', 'bumpMap']) if (o.material[k]) o.material[k].dispose()
-        o.material.dispose()
+      if (o.isInstancedMesh) o.dispose()
+      // 有些零件一個面用一種材質，material 會是陣列
+      for (const m of [].concat(o.material || [])) {
+        for (const u of Object.values(m.uniforms || {})) if (u.value && u.value.isTexture) u.value.dispose()
+        for (const k of ['map', 'emissiveMap', 'roughnessMap', 'bumpMap']) if (m[k]) m[k].dispose()
+        m.dispose()
       }
     })
     if (scene.environment) scene.environment.dispose()
