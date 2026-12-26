@@ -4,7 +4,7 @@
 
 - 公開站仍然是 GitHub Pages 上的 Vue 靜態站，用 supabase-js 直接讀 Supabase。
 - 內容（作品、日誌、商品、公告、夥伴、委託狀態與價目）存在 Supabase Postgres；圖片存在 Supabase Storage 的 `media` bucket。
-- 後台在 `https://catboss1995.github.io/ravBoss.com/admin`，用「信箱＋密碼」登入。忘記密碼時，可以改寄 Email 登入連結（magic link）登入，再到「帳號設定」重設密碼。
+- 後台在 `https://ravboss.tw/admin`，用「信箱＋密碼」登入。忘記密碼時，可以改寄 Email 登入連結（magic link）登入，再到「帳號設定」重設密碼。
 - 權限全部由資料庫的 RLS 把關：訪客只能讀「已上架」的內容；只有管理員能新增、修改、刪除、上傳圖片。
 - 委託表單改用 Google 表單和試算表，不存進 Supabase。
 
@@ -108,12 +108,12 @@ Remove-Item Env:SUPABASE_SERVICE_ROLE_KEY   # 用完立刻清掉
 
 **Authentication → URL Configuration**：
 
-- **Site URL**：`https://catboss1995.github.io/ravBoss.com/`
+- **Site URL**：`https://ravboss.tw/`
 - **Redirect URLs** 按 Add URL，加入下面兩個：
-  - `https://catboss1995.github.io/ravBoss.com/admin`
-  - `http://localhost:5173/ravBoss.com/admin`（本機開發用；不會在本機開發可以不加）
+  - `https://ravboss.tw/admin`
+  - `http://localhost:5173/admin`（本機開發用；不會在本機開發可以不加）
 
-之後改用自訂網域（例如 `https://ravboss.com`）時，要把新網址的 `/admin` 也加進來。
+網址改變時，要把新網址的 `/admin` 也加進來。
 
 ### 5-2. 建立管理員帳號
 
@@ -195,7 +195,7 @@ update auth.users
 
 ## 8. 在後台開放委託
 
-1. 打開 `https://catboss1995.github.io/ravBoss.com/admin`。
+1. 打開 `https://ravboss.tw/admin`。
    - 已經有密碼：輸入管理員信箱和密碼，按「登入」。
    - 還沒設定密碼（或忘記密碼）：按下方的小連結「忘記密碼？寄登入連結給我」，輸入管理員信箱，按「寄登入連結」，再到信箱點連結（請用同一個瀏覽器開），會回到後台並自動登入。
 2. **第一次登入請先設定密碼**：到 **帳號設定** 分頁，在「設定／變更密碼」輸入新密碼兩次（至少 8 個字元），按「更新密碼」。之後就能直接用信箱＋密碼登入，不用每次收信。建議讓瀏覽器或密碼管理工具記住這組密碼。
