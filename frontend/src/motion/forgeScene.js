@@ -96,7 +96,7 @@ async function breathe() {
   sliceStart = performance.now()
 }
 
-export async function createForgeScene({ section, stage, canvas }) {
+export async function createForgeScene({ section, stage, canvas, onTooSlow }) {
   const small = window.matchMedia('(max-width: 768px)').matches
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   let dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75)
@@ -1186,12 +1186,18 @@ export async function createForgeScene({ section, stage, canvas }) {
 
   /* ---------- 迴圈：離開畫面或分頁隱藏時暫停；太慢就自動降低解析度 ---------- */
   let visible = false, raf = 0, last = 0, slow = 0, dead = false
+  let trial = 0, crawl = 0 // 開場試跑：前 12 格有 8 格低於每秒 8 格，就通知外面改用靜態開場
   function frame(now) {
     raf = 0
     if (dead || !visible || document.hidden) return
     const raw = (now - last) / 1000
     last = now
     draw(Math.min(raw, 0.05))
+    if (onTooSlow && trial < 12) {
+      trial++
+      if (raw > 0.125 && ++crawl === 8) onTooSlow()
+      if (dead) return // 外面決定換成靜態開場；已經捲進動畫時不換，繼續播
+    }
     slow = raw > 0.042 ? slow + 1 : Math.max(0, slow - 1)
     if (slow > 40 && dpr > 0.9) {
       dpr = Math.max(0.85, dpr * 0.8)
