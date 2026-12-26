@@ -54,7 +54,7 @@
 </template>
 
 <script>
-import { canRun3d } from '../motion/env'
+import { canRun3d, hasFastGpu } from '../motion/env'
 import EmberField from './EmberField.vue'
 
 // 等頁面載完且瀏覽器有空，文字和按鈕才不會被 3D 準備工作卡住
@@ -79,13 +79,20 @@ export default {
         if (!en.isIntersecting) return
         this.io.disconnect()
         pageIdle()
-          .then(() => import('../motion/forgeScene'))
-          .then(({ createForgeScene }) => {
+          .then(() => {
             if (this.gone) return null
+            if (hasFastGpu()) return import('../motion/forgeScene')
+            this.enabled = false
+            return null
+          })
+          .then((mod) => {
+            if (!mod || this.gone) return null
+            const { createForgeScene } = mod
             return createForgeScene({
               section: this.$refs.section,
               stage: this.$refs.stage,
-              canvas: this.$refs.canvas
+              canvas: this.$refs.canvas,
+              onTooSlow: this.useStatic
             })
           })
           .then((destroy) => {
@@ -107,6 +114,13 @@ export default {
     if (this.destroy) this.destroy()
   },
   methods: {
+    // 已經捲進動畫就不換，免得畫面突然跳動
+    useStatic() {
+      if (this.gone || window.scrollY > window.innerHeight * 0.5) return
+      if (this.destroy) this.destroy()
+      this.destroy = null
+      this.enabled = false
+    },
     skip() {
       const nav = document.querySelector('.navbar')
       const bottom = this.$refs.section.getBoundingClientRect().bottom + window.scrollY
