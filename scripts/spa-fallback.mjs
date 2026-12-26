@@ -1,4 +1,4 @@
-// 建置後處理：讓 GitHub Pages 上的 SPA 路由重新整理時不壞，並讓搜尋引擎和社群分享看得到各頁資訊。
+// 建置後處理：讓靜態主機（Cloudflare Pages）上的 SPA 路由重新整理時不壞，並讓搜尋引擎和社群分享看得到各頁資訊。
 // 1. 每個已知路由產生 <route>/index.html（回 200，帶該頁的標題、描述與分享資訊）
 // 2. 已上架的作品各產生 work/<id>/index.html，分享時顯示作品名稱和圖（讀不到資料庫就略過，不影響建置）
 // 3. 404.html = index.html，未知路徑交給 Vue Router 的 NotFound 頁

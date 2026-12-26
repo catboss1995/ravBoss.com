@@ -1,6 +1,6 @@
 // 各頁的標題與描述。瀏覽時由 router 使用，建置時由 scripts/spa-fallback.mjs 寫進每個路由的 HTML，
 // 所以這個檔案不能 import 任何只有瀏覽器或 Vite 才有的東西。
-export const SITE_URL = 'https://catboss1995.github.io/ravBoss.com/'
+export const SITE_URL = 'https://ravboss.tw/'
 export const SITE_NAME = 'RavBoss'
 
 const HOME = {

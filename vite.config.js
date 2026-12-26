@@ -2,8 +2,8 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import mediaSizes from './scripts/media-sizes.mjs'
 
-// 部署路徑：GitHub Pages 專案頁是 /ravBoss.com/；改用自訂網域（CNAME）時以 SITE_BASE=/ 建置。
-const base = process.env.SITE_BASE || '/ravBoss.com/'
+// 部署路徑：正式站在 https://ravboss.tw/（Cloudflare Pages），所以是根目錄；要放到子路徑時用 SITE_BASE 覆寫。
+const base = process.env.SITE_BASE || '/'
 
 export default defineConfig({
   plugins: [vue(), mediaSizes()],
