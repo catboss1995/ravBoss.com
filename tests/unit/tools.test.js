@@ -7,8 +7,8 @@ afterEach(() => vi.unstubAllGlobals())
 describe('零件鋪資料', () => {
   it('整理成市集要用的欄位', () => {
     const [t] = toTools({ software: [app] })
-    expect(t.url).toBe('https://catboss-parts.pages.dev/software-a-b')
-    expect(t.thumb).toBe('https://catboss-parts.pages.dev/assets/screenshots/sm/a.webp')
+    expect(t.url).toBe('https://parts.ravboss.tw/software-a-b')
+    expect(t.thumb).toBe('https://parts.ravboss.tw/assets/screenshots/sm/a.webp')
     expect(t.platforms).toEqual([])
   })
   it('不收奇怪的 id、圖片路徑與連結', () => {
