@@ -141,12 +141,12 @@ describe('有資料時', () => {
 
   it('Store 顯示零件鋪的工具，靈光閣是主打並連到官網', async () => {
     fixtures.tools = [
-      { id: 'lumina-craft', name: '靈光閣', summary: '委託工作室', license: '免費', platforms: ['Windows'], features: ['看板'], url: 'https://catboss-parts.pages.dev/software-lumina-craft', homepage: 'https://lumina-craft.pages.dev/' },
-      { id: 'hf-lens', name: 'HF Lens', summary: '助手', license: '免費', platforms: ['Chrome'], features: [], url: 'https://catboss-parts.pages.dev/software-hf-lens' }
+      { id: 'lumina-craft', name: '靈光閣', summary: '委託工作室', license: '免費', platforms: ['Windows'], features: ['看板'], url: 'https://parts.ravboss.tw/software-lumina-craft', homepage: 'https://lumina.ravboss.tw/' },
+      { id: 'hf-lens', name: 'HF Lens', summary: '助手', license: '免費', platforms: ['Chrome'], features: [], url: 'https://parts.ravboss.tw/software-hf-lens' }
     ]
     const w = await mountAt(Store)
     expect(w.find('.flagship').text()).toContain('靈光閣')
-    expect(w.find('.flagship-links a').attributes('href')).toBe('https://lumina-craft.pages.dev/')
+    expect(w.find('.flagship-links a').attributes('href')).toBe('https://lumina.ravboss.tw/')
     expect(w.findAll('.product-item').length).toBe(1)
     expect(w.text()).not.toContain('市集還沒開張')
     expect(w.text()).toContain('周邊商品準備中')

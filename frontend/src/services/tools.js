@@ -1,7 +1,7 @@
 // 貓大自製的工具：內容來自「貓大的零件開發鋪」的公開資料檔，那邊更新這裡就跟著變。
 // 建置時也會存一份 tools.json，連不上零件鋪時改用那份。這個檔案建置腳本也會用，不能依賴瀏覽器。
-export const PARTS_URL = 'https://catboss-parts.pages.dev/'
-export const LUMINA_URL = 'https://lumina-craft.pages.dev/'
+export const PARTS_URL = 'https://parts.ravboss.tw/'
+export const LUMINA_URL = 'https://lumina.ravboss.tw/'
 const SOURCE = 'https://raw.githubusercontent.com/catboss1995/catboss-parts/main/data/software.json'
 
 const text = (v) => (typeof v === 'string' ? v.trim() : '')
